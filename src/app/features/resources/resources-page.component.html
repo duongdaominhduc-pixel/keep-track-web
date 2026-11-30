@@ -1,0 +1,901 @@
+<div class="flex flex-col w-full max-w-[1440px] mx-auto space-y-space-lg pb-space-xl">
+  <!-- TOP SECTION & GREETING BANNER -->
+  <section class="flex flex-col gap-space-md">
+    <!-- Warm Editorial Welcome Banner -->
+    <div class="relative overflow-hidden rounded-[20px] bg-surface-container-lowest p-space-lg shadow-sm">
+      <div class="absolute -right-12 -top-12 h-44 w-44 rounded-full bg-secondary-fixed opacity-40 blur-2xl pointer-events-none"></div>
+      <div class="absolute right-28 -bottom-10 h-36 w-36 rounded-full bg-primary-fixed opacity-50 blur-xl pointer-events-none"></div>
+      <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+        <div class="flex items-start gap-space-md max-w-3xl">
+          <div class="flex-shrink-0 w-14 h-14 rounded-2xl bg-surface-container-low flex items-center justify-center text-primary text-3xl shadow-sm">
+            <span>🌿</span>
+          </div>
+          <div class="flex flex-col space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold px-2 py-0.5 rounded-full bg-surface-container">Vườn ươm tri thức</span>
+              <span class="text-outline text-xs">•</span>
+              <span class="font-label-sm text-label-sm text-outline">
+                {{ service.activeTerms()[0]?.name || 'Học kỳ hiện tại' }}
+              </span>
+            </div>
+            <h1 class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">
+              Tri thức, Wishlist &amp; Lưu trữ
+            </h1>
+            <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+              Nơi nuôi dưỡng và lưu giữ các ý tưởng công nghệ, tài liệu tham khảo, ghi chú tự do trước khi lên kế hoạch hành động.
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-space-sm flex-shrink-0 flex-wrap">
+          <button
+            type="button"
+            (click)="openResourceModal('url')"
+            aria-label="Thêm tài liệu URL hoặc tệp"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-surface-container-low text-on-surface font-title-sm text-title-sm shadow-sm transition-all hover:bg-surface-container active:scale-95"
+          >
+            <span class="material-symbols-outlined text-[19px]">attach_file</span>
+            <span>+ Thêm tài liệu</span>
+          </button>
+          <button
+            type="button"
+            id="quick-idea-btn"
+            (click)="openWishlistModal()"
+            aria-label="Thêm ý tưởng mới vào Wishlist"
+            class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-primary text-on-primary font-title-sm text-title-sm shadow-sm transition-all hover:bg-primary-container active:scale-95"
+          >
+            <span class="material-symbols-outlined text-[19px]">add_circle</span>
+            <span>+ Thêm ý tưởng mới</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Error Alert -->
+    @if (service.error()) {
+      <div
+        role="alert"
+        class="flex items-center justify-between gap-3 rounded-2xl bg-error-container px-4 py-3 text-on-error-container shadow-sm"
+      >
+        <div class="flex items-center gap-2 font-body-sm text-body-sm font-semibold">
+          <span class="material-symbols-outlined text-[20px]">error</span>
+          <span>{{ service.error() }}</span>
+        </div>
+        <button
+          type="button"
+          (click)="service.clearError()"
+          aria-label="Đóng thông báo lỗi"
+          class="rounded-full p-1 hover:bg-black/5"
+        >
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+    }
+
+    <!-- Segmented Navigation and Search Controls -->
+    <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-space-md bg-surface-container-low p-2 rounded-2xl">
+      <div class="flex flex-wrap items-center gap-1.5 p-1 bg-surface-container-lowest rounded-full shadow-sm" role="tablist" aria-label="Chuyển đổi phân hệ Kho tri thức">
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="activeTab() === 'resources'"
+          (click)="switchTab('resources')"
+          [class]="activeTab() === 'resources'
+            ? 'px-4 py-2 rounded-full font-label-md text-label-md bg-primary text-on-primary shadow-sm font-bold transition-all'
+            : 'px-4 py-2 rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all'"
+        >
+          Thư viện Tài liệu (URL/File) · {{ service.totalResourcesCount() }}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="activeTab() === 'wishlist'"
+          (click)="switchTab('wishlist')"
+          [class]="activeTab() === 'wishlist'
+            ? 'px-4 py-2 rounded-full font-label-md text-label-md bg-primary text-on-primary shadow-sm font-bold transition-all'
+            : 'px-4 py-2 rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all'"
+        >
+          Wishlist &amp; Ghi chú nhanh · {{ service.totalWishlistCount() }}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="activeTab() === 'archive'"
+          (click)="switchTab('archive')"
+          [class]="activeTab() === 'archive'
+            ? 'px-4 py-2 rounded-full font-label-md text-label-md bg-primary text-on-primary shadow-sm font-bold transition-all'
+            : 'px-4 py-2 rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all'"
+        >
+          Kho lưu trữ Học kỳ (Archive) · {{ service.archivedTerms().length }}
+        </button>
+      </div>
+
+      <!-- Quick Search Input -->
+      <div class="flex items-center gap-2 bg-surface-container-lowest px-4 py-2 rounded-full flex-grow max-w-md shadow-sm">
+        <span class="material-symbols-outlined text-outline text-[20px]">search</span>
+        <label for="search-wishlist" class="sr-only">Tìm kiếm ghi chú, ý tưởng, tài liệu</label>
+        <input
+          id="search-wishlist"
+          type="text"
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+          placeholder="Tìm kiếm ghi chú, ý tưởng, tài liệu..."
+          aria-label="Tìm kiếm ghi chú, ý tưởng, tài liệu"
+          class="w-full bg-transparent border-0 outline-none font-body-sm text-body-sm text-on-surface placeholder:text-outline"
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 1: WISHLIST & GHI CHÚ NHANH (MAIN 2-COLUMN SPLIT CONTENT STAGE) -->
+  @if (activeTab() === 'wishlist') {
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+      <!-- LEFT COLUMN: Want-to-learn Backlog (8 Cols) -->
+      <div class="lg:col-span-8 flex flex-col space-y-space-md">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm pb-1">
+          <div class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-primary animate-pulse"></span>
+            <h2 class="font-title-md text-title-md font-bold text-on-surface">
+              Ý tưởng &amp; Công nghệ muốn nghiên cứu
+            </h2>
+            <span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-semibold">
+              {{ filteredWishlist().length }} mục
+            </span>
+          </div>
+
+          <!-- Filter Chips -->
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0" id="filter-container">
+            @for (f of [
+              { key: 'all', label: 'Tất cả' },
+              { key: 'idea', label: 'Ý tưởng' },
+              { key: 'planned', label: 'Đã lên kế hoạch' },
+              { key: 'learning', label: 'Đang học' },
+              { key: 'done', label: 'Hoàn thành' }
+            ]; track f.key) {
+              <button
+                type="button"
+                (click)="setWishlistFilter($any(f.key))"
+                [class]="wishlistFilter() === f.key
+                  ? 'filter-chip px-3 py-1 rounded-full font-label-sm text-label-sm bg-primary text-on-primary font-bold shadow-sm transition-all whitespace-nowrap flex-shrink-0'
+                  : 'filter-chip px-3 py-1 rounded-full font-label-sm text-label-sm bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container transition-all whitespace-nowrap flex-shrink-0'"
+              >
+                {{ f.label }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- 2-Column Responsive Card Grid -->
+        @if (filteredWishlist().length === 0) {
+          <div class="rounded-2xl bg-surface-container-lowest p-space-lg text-center shadow-sm">
+            <p class="font-body-md text-body-md text-on-surface-variant">
+              Chưa có mục Wishlist nào phù hợp. Hãy bấm <strong>+ Thêm ý tưởng mới</strong> để lưu lại!
+            </p>
+          </div>
+        } @else {
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md" id="cards-grid">
+            @for (item of filteredWishlist(); track item.id) {
+              <article class="wishlist-card flex flex-col justify-between rounded-2xl bg-surface-container-lowest p-space-md shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-md">
+                <div class="flex flex-col space-y-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <span
+                      [class]="item.status === 'planned'
+                        ? 'px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm font-bold flex items-center gap-1'
+                        : item.status === 'learning'
+                          ? 'px-2.5 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-bold flex items-center gap-1'
+                          : item.status === 'done'
+                            ? 'px-2.5 py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm font-bold flex items-center gap-1'
+                            : 'px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-bold flex items-center gap-1'"
+                    >
+                      <span
+                        [class]="item.status === 'planned'
+                          ? 'w-1.5 h-1.5 rounded-full bg-primary'
+                          : item.status === 'learning'
+                            ? 'w-1.5 h-1.5 rounded-full bg-tertiary'
+                            : item.status === 'done'
+                              ? 'w-1.5 h-1.5 rounded-full bg-outline'
+                              : 'w-1.5 h-1.5 rounded-full bg-secondary'"
+                      ></span>
+                      {{ statusLabel(item.status) }}
+                    </span>
+
+                    <select
+                      [ngModel]="item.status"
+                      (ngModelChange)="onChangeWishlistStatus(item.id, $event)"
+                      [attr.aria-label]="'Đổi trạng thái cho ' + item.title"
+                      class="rounded-full bg-surface-container-low px-2.5 py-0.5 font-label-sm text-label-sm text-on-surface-variant outline-none"
+                    >
+                      <option value="idea">Ý tưởng</option>
+                      <option value="planned">Đã lên kế hoạch</option>
+                      <option value="learning">Đang học</option>
+                      <option value="done">Hoàn thành</option>
+                    </select>
+                  </div>
+
+                  <h3 class="font-title-md text-title-md font-bold text-on-surface leading-snug">
+                    {{ item.title }}
+                  </h3>
+
+                  @if (item.rationale) {
+                    <p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-3">
+                      {{ item.rationale }}
+                    </p>
+                  }
+
+                  <div class="flex flex-wrap items-center gap-2 pt-1">
+                    @if (item.source_url) {
+                      <a
+                        [href]="item.source_url"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container font-label-sm text-label-sm text-primary hover:underline max-w-full truncate"
+                      >
+                        <span class="material-symbols-outlined text-[14px]">link</span>
+                        <span class="truncate">{{ item.source_url }}</span>
+                      </a>
+                    }
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container-low font-label-sm text-label-sm text-outline">
+                      <span class="material-symbols-outlined text-[14px]">flag</span>
+                      Ưu tiên: {{ priorityLabel(item.priority) }}
+                    </span>
+                  </div>
+                </div>
+
+                <div class="pt-4 mt-2">
+                  <button
+                    type="button"
+                    (click)="onWishlistActionClick(item)"
+                    [attr.aria-label]="item.converted_task_id ? 'Xem Task đã tạo cho ' + item.title : 'Chuyển thành Dự án / Task cho ' + item.title"
+                    [class]="item.converted_task_id
+                      ? 'w-full flex items-center justify-center gap-2 py-2 px-3 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-lg text-label-lg font-bold shadow-sm hover:bg-primary-fixed-dim transition-all active:scale-95'
+                      : 'w-full flex items-center justify-center gap-2 py-2 px-3 rounded-full bg-primary text-on-primary font-label-lg text-label-lg shadow-sm hover:bg-primary-container transition-all active:scale-95'"
+                  >
+                    <span>{{ item.converted_task_id ? 'Xem Task đã tạo' : 'Chuyển thành Dự án / Task' }}</span>
+                    <span class="material-symbols-outlined text-[16px]">
+                      {{ item.converted_task_id ? 'check_circle' : 'arrow_forward' }}
+                    </span>
+                  </button>
+                </div>
+              </article>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- RIGHT COLUMN: Quick Notepad (4 Cols) -->
+      <div class="lg:col-span-4 flex flex-col space-y-space-md">
+        <div class="flex items-center justify-between gap-space-sm pb-1">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-secondary text-[22px]">edit_note</span>
+            <h2 class="font-title-md text-title-md font-bold text-on-surface">Ghi chú nhanh</h2>
+          </div>
+          <button
+            type="button"
+            id="add-quick-note-btn"
+            (click)="openNoteModal()"
+            aria-label="Thêm ghi chú nhanh"
+            class="px-3 py-1 rounded-full font-label-sm text-label-sm bg-surface-container hover:bg-surface-container-high text-on-surface font-bold transition-colors inline-flex items-center gap-1"
+          >
+            <span class="material-symbols-outlined text-[15px]">add</span>
+            <span>Thêm note</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col space-y-space-md" id="notes-stack">
+          @if (filteredQuickNotes().length === 0) {
+            <div class="rounded-2xl bg-surface-container-lowest p-space-md text-center shadow-sm">
+              <p class="font-body-sm text-body-sm text-on-surface-variant">
+                Chưa có ghi chú nhanh nào. Bấm <strong>Thêm note</strong> để ghi nhanh ý tưởng.
+              </p>
+            </div>
+          } @else {
+            @for (note of filteredQuickNotes(); track note.id) {
+              <div
+                [class]="note.pinned
+                  ? 'relative rounded-2xl bg-[#FFFEEB] p-space-md shadow-sm transition-all hover:shadow-md'
+                  : 'relative rounded-2xl bg-surface-container-lowest p-space-md shadow-sm transition-all hover:shadow-md'"
+              >
+                <div class="flex items-start justify-between gap-2 mb-2">
+                  <span class="font-title-sm text-title-sm font-bold text-on-surface leading-tight">
+                    {{ note.title }}
+                  </span>
+                  <div class="flex items-center gap-1 flex-shrink-0">
+                    <button
+                      type="button"
+                      (click)="service.togglePinQuickNote(note.id)"
+                      [attr.aria-label]="note.pinned ? 'Bỏ ghim ghi chú ' + note.title : 'Ghim ghi chú ' + note.title"
+                      class="rounded-full p-1 hover:bg-black/5 text-outline"
+                    >
+                      @if (note.pinned) {
+                        <span class="text-secondary text-base select-none">📌</span>
+                      } @else {
+                        <span class="material-symbols-outlined text-[18px]">push_pin</span>
+                      }
+                    </button>
+                    <button
+                      type="button"
+                      (click)="service.deleteQuickNote(note.id)"
+                      [attr.aria-label]="'Xóa ghi chú ' + note.title"
+                      class="rounded-full p-1 hover:bg-black/5 text-outline"
+                    >
+                      <span class="material-symbols-outlined text-[16px]">delete</span>
+                    </button>
+                  </div>
+                </div>
+
+                @if (note.content) {
+                  <p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed whitespace-pre-line">
+                    {{ note.content }}
+                  </p>
+                }
+
+                <div class="flex items-center justify-between pt-3 mt-3">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface font-label-sm text-label-sm font-semibold">
+                      #{{ note.tag }}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    (click)="onPromoteNote(note.id)"
+                    [attr.aria-label]="'Đưa ghi chú ' + note.title + ' vào Wishlist'"
+                    class="font-label-sm text-label-sm font-bold text-primary hover:text-primary-container transition-colors inline-flex items-center gap-0.5"
+                  >
+                    <span>Đưa vào Wishlist</span>
+                    <span class="material-symbols-outlined text-[13px]">arrow_outward</span>
+                  </button>
+                </div>
+              </div>
+            }
+          }
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- TAB 2: THƯ VIỆN TÀI LIỆU (URL / FILE) -->
+  @if (activeTab() === 'resources') {
+    <section class="flex flex-col space-y-space-md">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+        <div>
+          <h2 class="font-title-md text-title-md font-bold text-on-surface">
+            Thư viện Tài liệu (Tách biệt khỏi tải công việc)
+          </h2>
+          <p class="font-body-sm text-body-sm text-on-surface-variant">
+            Mỗi tài liệu URL hoặc tệp Supabase Storage (≤ 20 MB) gắn với Môn học / Task, không tính vào số lượng Task hay Capacity ngày.
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            (click)="openResourceModal('url')"
+            aria-label="Thêm liên kết URL mới"
+            class="px-4 py-2 rounded-full bg-primary text-on-primary font-label-lg text-label-lg shadow-sm hover:bg-primary-container inline-flex items-center gap-1.5"
+          >
+            <span class="material-symbols-outlined text-[18px]">link</span>
+            <span>Thêm URL</span>
+          </button>
+          <button
+            type="button"
+            (click)="openResourceModal('file')"
+            aria-label="Tải tệp tài liệu lên Storage"
+            class="px-4 py-2 rounded-full bg-surface-container-lowest text-on-surface font-label-lg text-label-lg shadow-sm hover:bg-surface-container inline-flex items-center gap-1.5"
+          >
+            <span class="material-symbols-outlined text-[18px]">upload_file</span>
+            <span>Tải tệp lên</span>
+          </button>
+        </div>
+      </div>
+
+      @if (filteredResources().length === 0) {
+        <div class="rounded-2xl bg-surface-container-lowest p-space-lg text-center shadow-sm">
+          <p class="font-body-md text-body-md text-on-surface-variant">
+            Chưa có tài liệu nào. Hãy thêm URL hoặc tải tệp PDF/DOCX/XLSX/PNG/MD/ZIP lên!
+          </p>
+        </div>
+      } @else {
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-md">
+          @for (res of filteredResources(); track res.id) {
+            <article class="flex flex-col justify-between rounded-2xl bg-surface-container-lowest p-space-md shadow-sm">
+              <div class="flex flex-col space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container font-label-sm text-label-sm font-bold text-primary">
+                    <span class="material-symbols-outlined text-[14px]">
+                      {{ res.resource_type === 'url' ? 'link' : 'description' }}
+                    </span>
+                    {{ res.resource_type === 'url' ? 'Liên kết URL' : 'Tệp Storage' }}
+                  </span>
+                  @if (res.project_is_archived) {
+                    <span class="px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm font-semibold">
+                      Archived
+                    </span>
+                  }
+                </div>
+                <h3 class="font-title-sm text-title-sm font-bold text-on-surface">
+                  {{ res.title }}
+                </h3>
+                <p class="font-body-sm text-body-sm text-outline truncate">
+                  {{ res.url_or_storage_path }}
+                </p>
+                <div class="flex flex-wrap gap-1.5 pt-1">
+                  @if (res.project_name) {
+                    <span class="px-2 py-0.5 rounded-lg bg-surface-container-low font-label-sm text-label-sm text-on-surface-variant">
+                      📁 {{ res.project_name }}
+                    </span>
+                  }
+                  @if (res.task_title) {
+                    <span class="px-2 py-0.5 rounded-lg bg-surface-container-low font-label-sm text-label-sm text-on-surface-variant">
+                      ✓ {{ res.task_title }}
+                    </span>
+                  }
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 pt-4 mt-3 border-t border-outline-variant/40">
+                <button
+                  type="button"
+                  (click)="openResourceItem(res)"
+                  [attr.aria-label]="'Mở tài liệu ' + res.title"
+                  class="px-3 py-1.5 rounded-full bg-primary text-on-primary font-label-sm text-label-sm font-bold hover:bg-primary-container inline-flex items-center gap-1"
+                >
+                  <span class="material-symbols-outlined text-[15px]">
+                    {{ res.resource_type === 'url' ? 'open_in_new' : 'download' }}
+                  </span>
+                  <span>{{ res.resource_type === 'url' ? 'Mở URL' : 'Tải tệp' }}</span>
+                </button>
+                <button
+                  type="button"
+                  [disabled]="res.project_is_archived"
+                  (click)="deleteResourceItem(res)"
+                  [attr.aria-label]="'Xóa tài liệu ' + res.title"
+                  class="px-3 py-1.5 rounded-full bg-surface-container-low text-error font-label-sm text-label-sm font-bold hover:bg-error-container disabled:opacity-40"
+                >
+                  Xóa
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+  }
+
+  <!-- TAB 3: KHO LƯU TRỮ HỌC KỲ (ARCHIVE READ-ONLY) -->
+  @if (activeTab() === 'archive') {
+    <section class="flex flex-col space-y-space-lg">
+      <!-- Active Terms Management -->
+      <div class="rounded-2xl bg-surface-container-lowest p-space-md shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-title-md text-title-md font-bold text-on-surface">
+              Quản lý Học kỳ đang hoạt động
+            </h2>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">
+              Đóng gói học kỳ đã hoàn thành sang Kho lưu trữ để ẩn khỏi Smart Views và bảng tải ngày.
+            </p>
+          </div>
+          <button
+            type="button"
+            (click)="openTermModal()"
+            aria-label="Tạo học kỳ mới"
+            class="px-4 py-2 rounded-full bg-primary text-on-primary font-label-lg text-label-lg shadow-sm hover:bg-primary-container inline-flex items-center gap-1.5"
+          >
+            <span class="material-symbols-outlined text-[18px]">add</span>
+            <span>Tạo học kỳ mới</span>
+          </button>
+        </div>
+
+        @if (service.activeTerms().length === 0) {
+          <p class="font-body-sm text-body-sm text-outline">
+            Chưa có học kỳ nào đang hoạt động.
+          </p>
+        } @else {
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-md">
+            @for (term of service.activeTerms(); track term.id) {
+              <div class="rounded-2xl bg-surface-container-low p-4 flex items-center justify-between gap-3">
+                <div>
+                  <h3 class="font-title-sm text-title-sm font-bold text-on-surface">{{ term.name }}</h3>
+                  <p class="font-label-sm text-label-sm text-outline">
+                    {{ term.start_date }} → {{ term.end_date }}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  (click)="requestArchiveTerm(term.id)"
+                  [attr.aria-label]="'Lưu trữ học kỳ ' + term.name"
+                  class="px-3.5 py-1.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-bold hover:bg-secondary-container transition-colors"
+                >
+                  Lưu trữ học kỳ
+                </button>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Archived Terms Read-only Explorer -->
+      <div class="rounded-2xl bg-surface-container-low p-space-md sm:p-space-lg shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-surface-container-highest flex items-center justify-center text-on-surface-variant">
+              <span class="material-symbols-outlined text-[22px]">lock</span>
+            </div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 class="font-title-md text-title-md font-bold text-on-surface">
+                  Kho lưu trữ Học kỳ (Chế độ Chỉ đọc)
+                </h2>
+                <span class="px-2.5 py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm font-semibold">
+                  Archived · Không sửa đổi
+                </span>
+              </div>
+              <p class="font-body-sm text-body-sm text-on-surface-variant">
+                Tra cứu Môn học, Task và Tài liệu cũ an toàn. Mọi thao tác sửa/xóa đều bị khóa.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            @for (aterm of service.archivedTerms(); track aterm.id) {
+              <button
+                type="button"
+                (click)="selectArchivedTerm(aterm.id)"
+                [class]="service.archivedSnapshot()?.term?.id === aterm.id
+                  ? 'px-3.5 py-1.5 rounded-full bg-primary text-on-primary font-label-sm text-label-sm font-bold'
+                  : 'px-3.5 py-1.5 rounded-full bg-surface-container-lowest text-on-surface font-label-sm text-label-sm font-semibold hover:bg-surface-container'"
+              >
+                {{ aterm.name }}
+              </button>
+            }
+          </div>
+        </div>
+
+        @if (service.archivedSnapshot(); as snap) {
+          <div class="flex items-center gap-2 bg-surface-container-lowest px-4 py-2 rounded-full max-w-md shadow-sm">
+            <span class="material-symbols-outlined text-outline text-[18px]">search</span>
+            <label for="archive-search-input" class="sr-only">Tìm kiếm trong học kỳ đã lưu trữ</label>
+            <input
+              id="archive-search-input"
+              type="text"
+              [ngModel]="archiveSearchQuery()"
+              (ngModelChange)="onArchiveSearchChange($event)"
+              placeholder="Lọc Môn học, Task, Tài liệu trong kỳ đã lưu trữ..."
+              aria-label="Lọc Môn học, Task, Tài liệu trong kỳ đã lưu trữ"
+              class="w-full bg-transparent border-0 outline-none font-body-sm text-body-sm text-on-surface"
+            />
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-space-md">
+            <div class="rounded-xl bg-surface-container-lowest p-4 space-y-2">
+              <h3 class="font-title-sm text-title-sm font-bold text-on-surface">
+                Môn học / Dự án ({{ snap.projects.length }})
+              </h3>
+              @for (p of snap.projects; track p.id) {
+                <div class="p-2.5 rounded-lg bg-surface-container-low font-body-sm text-body-sm text-on-surface">
+                  {{ p.name }}
+                </div>
+              } @empty {
+                <p class="font-body-sm text-body-sm text-outline">Không có dự án.</p>
+              }
+            </div>
+
+            <div class="rounded-xl bg-surface-container-lowest p-4 space-y-2">
+              <h3 class="font-title-sm text-title-sm font-bold text-on-surface">
+                Công việc ({{ snap.tasks.length }})
+              </h3>
+              @for (t of snap.tasks; track t.id) {
+                <div class="p-2.5 rounded-lg bg-surface-container-low flex items-center justify-between gap-2">
+                  <span class="font-body-sm text-body-sm text-on-surface truncate">{{ t.title }}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-surface-container-highest font-label-sm text-label-sm text-on-surface-variant">
+                    {{ t.status }}
+                  </span>
+                </div>
+              } @empty {
+                <p class="font-body-sm text-body-sm text-outline">Không có công việc.</p>
+              }
+            </div>
+
+            <div class="rounded-xl bg-surface-container-lowest p-4 space-y-2">
+              <h3 class="font-title-sm text-title-sm font-bold text-on-surface">
+                Tài liệu ({{ snap.resources.length }})
+              </h3>
+              @for (r of snap.resources; track r.id) {
+                <div class="p-2.5 rounded-lg bg-surface-container-low flex items-center justify-between gap-2">
+                  <span class="font-body-sm text-body-sm text-on-surface truncate">{{ r.title }}</span>
+                  <button
+                    type="button"
+                    (click)="openResourceItem(r)"
+                    [attr.aria-label]="'Mở tài liệu lưu trữ ' + r.title"
+                    class="px-2.5 py-1 rounded-full bg-primary text-on-primary font-label-sm text-label-sm font-bold flex-shrink-0"
+                  >
+                    Mở
+                  </button>
+                </div>
+              } @empty {
+                <p class="font-body-sm text-body-sm text-outline">Không có tài liệu.</p>
+              }
+            </div>
+          </div>
+        } @else {
+          <p class="font-body-sm text-body-sm text-outline">
+            Chưa có học kỳ nào được lưu trữ.
+          </p>
+        }
+      </div>
+    </section>
+  }
+
+  <!-- BOTTOM STRIP: Archive Read-Only Summary (Always visible on Wishlist/Resources tabs like Stitch) -->
+  @if (activeTab() !== 'archive') {
+    <section class="mt-space-lg">
+      <div class="rounded-2xl bg-surface-container-low p-space-md sm:p-space-lg shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-space-md">
+        <div class="flex items-start sm:items-center gap-space-md">
+          <div class="w-12 h-12 rounded-xl bg-surface-container-highest flex items-center justify-center flex-shrink-0 text-on-surface-variant">
+            <span class="material-symbols-outlined text-[24px]">lock</span>
+          </div>
+          <div class="flex flex-col space-y-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h4 class="font-title-md text-title-md font-bold text-on-surface">
+                @if (service.archivedTerms().length > 0) {
+                  Kho lưu trữ {{ service.archivedTerms()[0].name }} (Đã đóng &amp; Lưu trữ)
+                } @else {
+                  Kho lưu trữ Học kỳ (Sẵn sàng đóng gói học kỳ cũ)
+                }
+              </h4>
+              <span class="px-2.5 py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm font-semibold">
+                Archived · Không sửa đổi
+              </span>
+            </div>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">
+              {{ service.archivedTerms().length }} học kỳ đã lưu trữ · Chế độ chỉ đọc (Read-only) an toàn.
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-space-sm flex-wrap w-full md:w-auto justify-end">
+          <button
+            type="button"
+            (click)="switchTab('archive')"
+            aria-label="Mở kho lưu trữ học kỳ"
+            class="px-4 py-2 rounded-full bg-surface-container-lowest text-on-surface font-title-sm text-title-sm shadow-sm hover:bg-surface-container transition-all active:scale-95 flex items-center gap-1.5"
+          >
+            <span class="material-symbols-outlined text-[18px]">folder_open</span>
+            <span>Xem kho lưu trữ &amp; đóng học kỳ</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  }
+</div>
+
+<!-- MODAL: THÊM Ý TƯỞNG WISHLIST -->
+@if (showWishlistModal()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-label="Thêm ý tưởng Wishlist mới">
+    <div class="w-full max-w-lg rounded-2xl bg-surface-container-lowest p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-title-md text-title-md font-bold text-on-surface">Thêm ý tưởng Wishlist mới</h3>
+        <button type="button" (click)="showWishlistModal.set(false)" aria-label="Đóng hộp thoại Wishlist" class="p-1 rounded-full hover:bg-surface-container">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label for="wish-title" class="block font-label-md text-label-md text-on-surface mb-1">Tiêu đề (bắt buộc)</label>
+          <input id="wish-title" type="text" [ngModel]="newWishTitle()" (ngModelChange)="newWishTitle.set($event)" placeholder="Ví dụ: Học Angular Signals & Tailwind v4" class="w-full rounded-xl border border-outline-variant bg-surface px-3 py-2 font-body-sm text-body-sm outline-none focus:border-primary" />
+        </div>
+        <div>
+          <label for="wish-rationale" class="block font-label-md text-label-md text-on-surface mb-1">Lý do / Ghi chú</label>
+          <textarea id="wish-rationale" rows="3" [ngModel]="newWishRationale()" (ngModelChange)="newWishRationale.set($event)" placeholder="Tại sao muốn học nội dung này?" class="w-full rounded-xl border border-outline-variant bg-surface px-3 py-2 font-body-sm text-body-sm outline-none focus:border-primary"></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="wish-url" class="block font-label-md text-label-md text-on-surface mb-1">URL tham khảo</label>
+            <input id="wish-url" type="url" [ngModel]="newWishUrl()" (ngModelChange)="newWishUrl.set($event)" placeholder="https://..." class="w-full rounded-xl border border-outline-variant bg-surface px-3 py-2 font-body-sm text-body-sm outline-none focus:border-primary" />
+          </div>
+          <div>
+            <label for="wish-priority" class="block font-label-md text-label-md text-on-surface mb-1">Độ ưu tiên</label>
+            <select id="wish-priority" [ngModel]="newWishPriority()" (ngModelChange)="newWishPriority.set($event)" class="w-full rounded-xl border border-outline-variant bg-surface px-3 py-2 font-body-sm text-body-sm outline-none focus:border-primary">
+              <option value="low">Thấp</option>
+              <option value="medium">Trung bình</option>
+              <option value="high">Cao</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" (click)="showWishlistModal.set(false)" class="px-4 py-2 rounded-full bg-surface-container text-on-surface font-label-md text-label-md">Hủy</button>
+        <button type="button" [disabled]="service.isSaving()" (click)="submitWishlist()" class="px-5 py-2 rounded-full bg-primary text-on-primary font-label-md text-label-md font-bold hover:bg-primary-container">Lưu ý tưởng</button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- MODAL: THÊM GHI CHÚ NHANH -->
+@if (showNoteModal()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-label="Thêm ghi chú nhanh">
+    <div class="w-full max-w-md rounded-2xl bg-surface-container-lowest p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-title-md text-title-md font-bold text-on-surface">Thêm ghi chú nhanh</h3>
+        <button type="button" (click)="showNoteModal.set(false)" aria-label="Đóng hộp thoại ghi chú" class="p-1 rounded-full hover:bg-surface-container">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label for="note-title" class="block font-label-md text-label-md text-on-surface mb-1">Tiêu đề (bắt buộc)</label>
+          <input id="note-title" type="text" [ngModel]="newNoteTitle()" (ngModelChange)="newNoteTitle.set($event)" placeholder="Ví dụ: Tip tối ưu FSRS" class="w-full rounded-xl border border-outline-variant bg-surface px-3 py-2 font-body-sm text-body-sm outline-none focus:border-primary" />
+        </div>
+        <div>
+          <label for="note-content" class="block font-label-md text-label-md text-on-surface mb-1">Nội dung</label>
+          <textarea id="note-content" rows="3" [ngModel]="newNoteContent()" (ngModelChange)="newNoteContent.set($event)" placeholder="Ghi chú tự do..." class="w-full rounded-xl border border-outline-variant bg-surface px-3 py-2 font-body-sm text-body-sm outline-none focus:border-primary"></textarea>
+        </div>
+        <div>
+          <label for="note-tag" class="block font-label-md text-label-md text-on-surface mb-1">Thẻ tag</label>
+          <input id="note-tag" type="text" [ngModel]="newNoteTag()" (ngModelChange)="newNoteTag.set($event)" placeholder="FSRS, DevOps..." class="w-full rounded-xl border border-outline-variant bg-surface px-3 py-2 font-body-sm text-body-sm outline-none focus:border-primary" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" (click)="showNoteModal.set(false)" class="px-4 py-2 rounded-full bg-surface-container text-on-surface font-label-md text-label-md">Hủy</button>
+        <button type="button" (click)="submitQuickNote()" class="px-5 py-2 rounded-full bg-primary text-on-primary font-label-md text-label-md font-bold hover:bg-primary-container">Lưu ghi chú</button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- MODAL: THÊM TÀI LIỆU URL / FILE -->
+@if (showResourceModal()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-label="Thêm tài liệu học tập">
+    <div class="w-full max-w-lg rounded-2xl bg-surface-container-lowest p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-title-md text-title-md font-bold text-on-surface">Thêm tài liệu học tập</h3>
+        <button type="button" (click)="showResourceModal.set(false)" aria-label="Đóng hộp thoại tài liệu" class="p-1 rounded-full hover:bg-surface-container">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <div class="flex gap-2">
+        <button type="button" (click)="resourceMode.set('url')" [class]="resourceMode() === 'url' ? 'px-4 py-1.5 rounded-full bg-primary text-on-primary font-label-sm text-label-sm font-bold' : 'px-4 py-1.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm'">Liên kết URL</button>
+        <button type="button" (click)="resourceMode.set('file')" [class]="resourceMode() === 'file' ? 'px-4 py-1.5 rounded-full bg-primary text-on-primary font-label-sm text-label-sm font-bold' : 'px-4 py-1.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm'">Tệp Storage (≤ 20 MB)</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="res-title" class="block font-label-md text-label-md text-on-surface mb-1">Tiêu đề tài liệu</label>
+          <input id="res-title" type="text" [ngModel]="newResTitle()" (ngModelChange)="newResTitle.set($event)" placeholder="Ví dụ: Slide bài giảng Chương 3" class="w-full rounded-xl border border-outline-variant bg-surface px-3 py-2 font-body-sm text-body-sm outline-none focus:border-primary" />
+        </div>
+
+        @if (resourceMode() === 'url') {
+          <div>
+            <label for="res-url" class="block font-label-md text-label-md text-on-surface mb-1">Đường dẫn URL (http/https)</label>
+            <input id="res-url" type="url" [ngModel]="newResUrl()" (ngModelChange)="newResUrl.set($event)" placeholder="https://angular.dev/guide/signals" class="w-full rounded-xl border border-outline-variant bg-surface px-3 py-2 font-body-sm text-body-sm outline-none focus:border-primary" />
+          </div>
+        } @else {
+          <div>
+            <label for="res-file" class="block font-label-md text-label-md text-on-surface mb-1">Chọn tệp (PDF, DOCX, XLSX, PNG, JPG, MD, ZIP ≤ 20 MB)</label>
+            <input id="res-file" type="file" (change)="onFileSelected($event)" class="w-full rounded-xl border border-outline-variant bg-surface px-3 py-2 font-body-sm text-body-sm" />
+          </div>
+        }
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="res-project" class="block font-label-md text-label-md text-on-surface mb-1">Gắn Môn học / Dự án</label>
+            <select id="res-project" [ngModel]="newResProjectId()" (ngModelChange)="newResProjectId.set($event)" class="w-full rounded-xl border border-outline-variant bg-surface px-3 py-2 font-body-sm text-body-sm outline-none focus:border-primary">
+              <option value="">-- Không gắn --</option>
+              @for (p of service.activeProjects(); track p.id) {
+                <option [value]="p.id">{{ p.name }}</option>
+              }
+            </select>
+          </div>
+          <div>
+            <label for="res-task" class="block font-label-md text-label-md text-on-surface mb-1">Gắn Task cụ thể</label>
+            <select id="res-task" [ngModel]="newResTaskId()" (ngModelChange)="newResTaskId.set($event)" class="w-full rounded-xl border border-outline-variant bg-surface px-3 py-2 font-body-sm text-body-sm outline-none focus:border-primary">
+              <option value="">-- Không gắn --</option>
+              @for (t of filteredTasksForResource(); track t.id) {
+                <option [value]="t.id">{{ t.title }}</option>
+              }
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" (click)="showResourceModal.set(false)" class="px-4 py-2 rounded-full bg-surface-container text-on-surface font-label-md text-label-md">Hủy</button>
+        <button type="button" [disabled]="service.isSaving()" (click)="submitResource()" class="px-5 py-2 rounded-full bg-primary text-on-primary font-label-md text-label-md font-bold hover:bg-primary-container">Lưu tài liệu</button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- MODAL: CHUYỂN WISHLIST THÀNH TASK (CONVERT 1 CHẠM) -->
+@if (showConvertModal() && convertingItem(); as item) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-label="Chuyển Wishlist thành Task">
+    <div class="w-full max-w-md rounded-2xl bg-surface-container-lowest p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-title-md text-title-md font-bold text-on-surface">Chuyển thành Dự án / Task</h3>
+        <button type="button" (click)="showConvertModal.set(false)" aria-label="Đóng hộp thoại chuyển đổi" class="p-1 rounded-full hover:bg-surface-container">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <p class="font-body-sm text-body-sm text-on-surface-variant">
+        Mục: <strong>{{ item.title }}</strong> sẽ được tạo thành Task mới ở trạng thái Backlog và tự động cập nhật Wishlist sang <strong>Đã lên kế hoạch</strong>.
+      </p>
+      <div class="space-y-3">
+        <div>
+          <label for="convert-context" class="block font-label-md text-label-md text-on-surface mb-1">Bối cảnh (Context)</label>
+          <select id="convert-context" [ngModel]="convertContextId()" (ngModelChange)="onConvertContextChange($event)" class="w-full rounded-xl border border-outline-variant bg-surface px-3 py-2 font-body-sm text-body-sm outline-none focus:border-primary">
+            @for (ctx of authService.contexts(); track ctx.id) {
+              <option [value]="ctx.id">{{ ctx.name }}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label for="convert-project" class="block font-label-md text-label-md text-on-surface mb-1">Môn học / Dự án đích</label>
+          <select id="convert-project" [ngModel]="convertProjectId()" (ngModelChange)="convertProjectId.set($event)" class="w-full rounded-xl border border-outline-variant bg-surface px-3 py-2 font-body-sm text-body-sm outline-none focus:border-primary">
+            @for (proj of filteredConvertProjects(); track proj.id) {
+              <option [value]="proj.id">{{ proj.name }}</option>
+            }
+          </select>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" (click)="showConvertModal.set(false)" class="px-4 py-2 rounded-full bg-surface-container text-on-surface font-label-md text-label-md">Hủy</button>
+        <button type="button" [disabled]="service.isSaving() || !convertProjectId()" (click)="confirmConvertWishlist()" class="px-5 py-2 rounded-full bg-primary text-on-primary font-label-md text-label-md font-bold hover:bg-primary-container disabled:opacity-50">Xác nhận chuyển đổi</button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- MODAL: TẠO HỌC KỲ MỚI -->
+@if (showTermModal()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-label="Tạo học kỳ mới">
+    <div class="w-full max-w-md rounded-2xl bg-surface-container-lowest p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-title-md text-title-md font-bold text-on-surface">Tạo học kỳ mới</h3>
+        <button type="button" (click)="showTermModal.set(false)" aria-label="Đóng hộp thoại học kỳ" class="p-1 rounded-full hover:bg-surface-container">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label for="term-name" class="block font-label-md text-label-md text-on-surface mb-1">Tên học kỳ</label>
+          <input id="term-name" type="text" [ngModel]="newTermName()" (ngModelChange)="newTermName.set($event)" placeholder="Ví dụ: HK6 · 2026-2027" class="w-full rounded-xl border border-outline-variant bg-surface px-3 py-2 font-body-sm text-body-sm outline-none focus:border-primary" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="term-start" class="block font-label-md text-label-md text-on-surface mb-1">Ngày bắt đầu</label>
+            <input id="term-start" type="date" [ngModel]="newTermStart()" (ngModelChange)="newTermStart.set($event)" class="w-full rounded-xl border border-outline-variant bg-surface px-3 py-2 font-body-sm text-body-sm outline-none focus:border-primary" />
+          </div>
+          <div>
+            <label for="term-end" class="block font-label-md text-label-md text-on-surface mb-1">Ngày kết thúc</label>
+            <input id="term-end" type="date" [ngModel]="newTermEnd()" (ngModelChange)="newTermEnd.set($event)" class="w-full rounded-xl border border-outline-variant bg-surface px-3 py-2 font-body-sm text-body-sm outline-none focus:border-primary" />
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" (click)="showTermModal.set(false)" class="px-4 py-2 rounded-full bg-surface-container text-on-surface font-label-md text-label-md">Hủy</button>
+        <button type="button" [disabled]="service.isSaving()" (click)="submitAcademicTerm()" class="px-5 py-2 rounded-full bg-primary text-on-primary font-label-md text-label-md font-bold hover:bg-primary-container">Tạo học kỳ</button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- MODAL: XÁC NHẬN ARCHIVE HỌC KỲ -->
+@if (archiveConfirmSummary(); as summary) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-label="Xác nhận lưu trữ học kỳ">
+    <div class="w-full max-w-md rounded-2xl bg-surface-container-lowest p-6 shadow-xl space-y-4">
+      <div class="flex items-center gap-2 text-secondary">
+        <span class="material-symbols-outlined">inventory_2</span>
+        <h3 class="font-title-md text-title-md font-bold text-on-surface">Xác nhận lưu trữ {{ summary.termName }}</h3>
+      </div>
+      <p class="font-body-sm text-body-sm text-on-surface-variant">
+        Học kỳ này có <strong>{{ summary.projectCount }}</strong> Môn học/Dự án.
+        @if (summary.openTaskCount > 0) {
+          <span class="text-error font-bold"> Cảnh báo: Hiện vẫn còn {{ summary.openTaskCount }} Task chưa hoàn thành!</span>
+        }
+        Sau khi lưu trữ, toàn bộ dữ liệu sẽ ẩn khỏi Smart Views và chuyển sang chế độ chỉ đọc (Read-only).
+      </p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" (click)="archiveConfirmSummary.set(null)" class="px-4 py-2 rounded-full bg-surface-container text-on-surface font-label-md text-label-md">Hủy</button>
+        <button type="button" [disabled]="service.isSaving()" (click)="confirmArchiveTerm()" class="px-5 py-2 rounded-full bg-secondary text-on-secondary font-label-md text-label-md font-bold">Xác nhận Archive</button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,782 @@
+<!-- TOP HEADER / BANNER (Stitch hômNay.html) -->
+<div class="flex flex-col gap-4 bg-surface-container-lowest rounded-2xl p-5 sm:p-6 shadow-sm border border-[#E4DCC8]/60">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <div class="w-12 h-12 rounded-2xl bg-surface-container flex items-center justify-center text-2xl shadow-inner shrink-0">
+        🌱
+      </div>
+      <div>
+        <h1 class="font-headline-md text-on-surface font-semibold flex items-center gap-2">
+          Kế hoạch ngày · {{ todayService.activeTasksCount() }} việc đang chờ
+          <span class="inline-block text-primary">🌿</span>
+        </h1>
+        <p class="font-body-sm text-outline mt-0.5">
+          {{ todayService.activeTasksCount() }} việc đang chờ · {{ todayService.doneTasksCount() }} việc đã xong
+          @if (todayService.overdueTasksCount() > 0) {
+            · <span class="text-error font-bold">{{ todayService.overdueTasksCount() }} quá hạn</span>
+          }
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-end gap-3">
+      <div>
+        <label for="today-date" class="block font-label-sm text-outline mb-1">
+          Ngày lập kế hoạch
+        </label>
+        <input
+          id="today-date"
+          type="date"
+          [value]="todayService.selectedDate()"
+          (change)="onDateChange($any($event.target).value)"
+          class="px-3.5 py-2 rounded-full bg-surface-container-low border border-[#E4DCC8] font-label-md text-on-surface focus:outline-none focus:border-primary transition-colors"
+        />
+      </div>
+    </div>
+  </div>
+
+  <!-- Smart View Filter Tabs (Stitch hômNay.html - FR-09) -->
+  <div role="tablist" aria-label="Góc nhìn thông minh" class="flex flex-wrap items-center gap-2 pt-2 border-t border-surface-container-high">
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="todayService.activeSmartView() === 'today'"
+      (click)="setSmartView('today')"
+      [class]="todayService.activeSmartView() === 'today'
+        ? 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary text-on-primary font-title-sm shadow-sm cursor-pointer'
+        : 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-surface-container text-on-surface-variant font-body-sm hover:bg-surface-container-high cursor-pointer'"
+    >
+      <span>Hôm nay</span>
+      <span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-full bg-black/10 font-label-sm">
+        {{ todayService.tasks().length }}
+      </span>
+    </button>
+
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="todayService.activeSmartView() === 'overdue'"
+      (click)="setSmartView('overdue')"
+      [class]="todayService.activeSmartView() === 'overdue'
+        ? 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-error text-on-error font-title-sm shadow-sm cursor-pointer'
+        : 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-error-container text-on-error-container font-title-sm cursor-pointer'"
+    >
+      <span>Quá hạn</span>
+      <span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-full bg-black/10 font-label-sm">
+        {{ todayService.overdueTasksCount() }}
+      </span>
+    </button>
+
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="todayService.activeSmartView() === 'upcoming7'"
+      (click)="setSmartView('upcoming7')"
+      [class]="todayService.activeSmartView() === 'upcoming7'
+        ? 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary text-on-primary font-title-sm shadow-sm cursor-pointer'
+        : 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-surface-container text-on-surface-variant font-body-sm hover:bg-surface-container-high cursor-pointer'"
+    >
+      <span>Sắp đến hạn 7 ngày</span>
+      <span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-full bg-black/10 font-label-sm">
+        {{ todayService.upcoming7Tasks().length }}
+      </span>
+    </button>
+
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="todayService.activeSmartView() === 'backlog'"
+      (click)="setSmartView('backlog')"
+      [class]="todayService.activeSmartView() === 'backlog'
+        ? 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary text-on-primary font-title-sm shadow-sm cursor-pointer'
+        : 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-surface-container text-on-surface-variant font-body-sm hover:bg-surface-container-high cursor-pointer'"
+    >
+      <span>Backlog</span>
+      <span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-full bg-black/10 font-label-sm">
+        {{ todayService.backlogTasks().length }}
+      </span>
+    </button>
+
+    <!-- Compact Sub Filters (Stitch hômNay.html) -->
+    <div class="ml-auto flex flex-wrap items-center gap-2">
+      <select
+        aria-label="Lọc theo bối cảnh"
+        [value]="todayService.contextFilter()"
+        (change)="todayService.setContextFilter($any($event.target).value)"
+        class="px-3 py-1 rounded-full bg-surface-container-low text-on-surface font-label-md border border-[#E4DCC8] cursor-pointer"
+      >
+        <option value="all">Bối cảnh: Tất cả</option>
+        @for (ctx of authService.contexts(); track ctx.id) {
+          <option [value]="ctx.id">{{ ctx.name }}</option>
+        }
+      </select>
+
+      <select
+        aria-label="Lọc theo trạng thái"
+        [value]="todayService.statusFilter()"
+        (change)="todayService.setStatusFilter($any($event.target).value)"
+        class="px-3 py-1 rounded-full bg-surface-container-low text-on-surface font-label-md border border-[#E4DCC8] cursor-pointer"
+      >
+        <option value="all">Trạng thái: Tất cả</option>
+        <option value="todo">Cần làm</option>
+        <option value="in_progress">Đang làm</option>
+        <option value="blocked">Bị chặn</option>
+        <option value="done">Hoàn thành</option>
+      </select>
+
+      <select
+        aria-label="Lọc theo loại hạn"
+        [value]="todayService.deadlineFilter()"
+        (change)="todayService.setDeadlineFilter($any($event.target).value)"
+        class="px-3 py-1 rounded-full bg-surface-container-low text-on-surface font-label-md border border-[#E4DCC8] cursor-pointer"
+      >
+        <option value="all">Loại hạn: Hạn cứng &amp; mềm</option>
+        <option value="hard">Chỉ có Hạn cứng</option>
+        <option value="soft">Chỉ có Hạn mềm</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<!-- Error Alert -->
+@if (todayService.error()) {
+  <div role="alert" class="p-4 rounded-2xl bg-error-container border border-error/25 text-on-error-container font-body-sm font-semibold flex items-center justify-between gap-3 shadow-sm">
+    <div class="flex items-center gap-2.5">
+      <span class="material-symbols-outlined text-[20px] shrink-0">error</span>
+      <span>{{ todayService.error() }}</span>
+    </div>
+    <button
+      type="button"
+      (click)="todayService.clearError()"
+      aria-label="Đóng thông báo lỗi"
+      class="p-1 rounded-full hover:bg-error/10 cursor-pointer"
+    >
+      <span class="material-symbols-outlined text-[18px]">close</span>
+    </button>
+  </div>
+}
+
+<!-- MAIN 2-COLUMN STAGE (Stitch hômNay.html: 8 cols left + 4 cols right) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+  <!-- LEFT COLUMN: OVERDUE ALERTS + QUICK ADD + TODAY TASKS QUEUE -->
+  <div class="lg:col-span-8 flex flex-col gap-6">
+    <!-- SECTION 1: OVERDUE ALERTS CARD (Stitch hômNay.html) -->
+    @if (todayService.overdueTasks().length > 0) {
+      <section aria-label="Cảnh báo việc quá hạn" class="rounded-2xl bg-error-container/40 p-5 flex flex-col gap-3.5 shadow-sm border border-error/20">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-error text-[20px]">warning</span>
+            <h2 class="font-title-md text-error font-bold tracking-tight">
+              Quá hạn ({{ todayService.overdueTasks().length }} việc)
+            </h2>
+            <span class="px-2 py-0.5 rounded-full bg-error text-on-error font-label-sm">Cần ưu tiên xử lý</span>
+          </div>
+          <button
+            type="button"
+            (click)="onDeferAllOverdue()"
+            [disabled]="todayService.isSaving()"
+            class="font-label-md text-error hover:underline cursor-pointer disabled:opacity-60"
+          >
+            Hoãn tất cả (+1 ngày)
+          </button>
+        </div>
+
+        @for (ot of todayService.overdueTasks(); track ot.id) {
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-surface-container-lowest shadow-sm">
+            <div class="flex items-start sm:items-center gap-3">
+              <button
+                type="button"
+                (click)="toggleDone(ot)"
+                [attr.aria-label]="'Đánh dấu hoàn thành ' + ot.title"
+                class="mt-1 sm:mt-0 w-5 h-5 rounded-md border border-error/50 bg-white flex items-center justify-center cursor-pointer"
+              ></button>
+              <div class="flex flex-col gap-1">
+                <span class="font-title-sm text-on-surface font-semibold">{{ ot.title }}</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  @if (ot.hard_deadline) {
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-error text-on-error font-label-sm">
+                      <span class="material-symbols-outlined text-[14px]">alarm</span>
+                      Hard DL: {{ ot.hard_deadline }}
+                    </span>
+                  }
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm">
+                    {{ ot.context_name }} · {{ ot.project_name }}
+                  </span>
+                  <span class="text-outline font-label-sm flex items-center gap-0.5">
+                    <span class="material-symbols-outlined text-[14px]">schedule</span>
+                    {{ ot.est_hours }}h
+                  </span>
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              (click)="onDeferToTomorrow(ot)"
+              [disabled]="todayService.isSaving()"
+              class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-error-container text-on-error-container font-label-md hover:bg-error hover:text-on-error transition-colors cursor-pointer self-end sm:self-center"
+            >
+              <span class="material-symbols-outlined text-[16px]">forward_media</span>
+              <span>Hoãn nhanh (+1 ngày)</span>
+            </button>
+          </div>
+        }
+      </section>
+    }
+
+    <!-- Quick Add Task Card -->
+    <section aria-label="Thêm nhanh công việc" class="rounded-2xl bg-surface-container-lowest p-5 sm:p-6 shadow-sm border border-[#E4DCC8]/80">
+      <div class="flex items-center gap-2.5 pb-3 mb-4 border-b border-surface-container">
+        <span class="w-8 h-8 rounded-full bg-primary-fixed flex items-center justify-center text-on-primary-fixed-variant shadow-sm text-sm">
+          🌱
+        </span>
+        <h2 class="font-headline-sm font-bold text-on-surface tracking-tight">
+          Thêm nhanh công việc vào Hôm nay
+        </h2>
+      </div>
+
+      <form (submit)="onQuickAddSubmit($event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end" novalidate>
+        <div class="sm:col-span-5">
+          <label for="quick-title" class="block font-label-sm uppercase tracking-wider text-outline mb-1.5">
+            Tên công việc
+          </label>
+          <input
+            id="quick-title"
+            type="text"
+            placeholder="Ví dụ: Ôn tập Chương 4 Kinh tế vi mô"
+            [value]="quickTitle()"
+            (input)="quickTitle.set($any($event.target).value)"
+            class="w-full px-4 py-2.5 rounded-2xl bg-surface-container-lowest border-2 border-primary/30 focus:border-primary outline-none font-title-sm text-on-surface placeholder:text-outline transition-all"
+          />
+        </div>
+
+        <div class="sm:col-span-2">
+          <label for="quick-hours" class="block font-label-sm uppercase tracking-wider text-outline mb-1.5">
+            Thời lượng (giờ)
+          </label>
+          <input
+            id="quick-hours"
+            type="text"
+            inputmode="decimal"
+            placeholder="1.5"
+            [value]="quickHours()"
+            (input)="quickHours.set($any($event.target).value)"
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-[#FAF6EE] border border-[#E4DCC8] font-body-sm text-on-surface focus:outline-none focus:border-primary"
+          />
+        </div>
+
+        <div class="sm:col-span-2">
+          <label for="quick-priority" class="block font-label-sm uppercase tracking-wider text-outline mb-1.5">
+            Độ ưu tiên
+          </label>
+          <select
+            id="quick-priority"
+            [value]="quickPriority()"
+            (change)="quickPriority.set($any($event.target).value)"
+            class="w-full px-3 py-2.5 rounded-2xl bg-[#FAF6EE] border border-[#E4DCC8] font-body-sm text-on-surface focus:outline-none focus:border-primary"
+          >
+            <option value="low">Thấp</option>
+            <option value="medium">Trung bình</option>
+            <option value="high">Cao</option>
+          </select>
+        </div>
+
+        <div class="sm:col-span-3">
+          <label for="quick-deadline" class="block font-label-sm uppercase tracking-wider text-outline mb-1.5">
+            Hạn chót cứng (tùy chọn)
+          </label>
+          <input
+            id="quick-deadline"
+            type="date"
+            [value]="quickHardDeadline()"
+            (change)="quickHardDeadline.set($any($event.target).value)"
+            class="w-full px-3 py-2.5 rounded-2xl bg-[#FAF6EE] border border-[#E4DCC8] font-body-sm text-on-surface focus:outline-none focus:border-primary"
+          />
+        </div>
+
+        <div class="sm:col-span-12 flex justify-end pt-1">
+          <button
+            type="submit"
+            [disabled]="todayService.isSaving()"
+            class="inline-flex items-center gap-2 py-2.5 px-5 rounded-full bg-[#4E9F68] text-white font-title-sm border-b-[3px] border-[#3B7E51] hover:bg-primary-container active:translate-y-[3px] active:border-b-0 disabled:opacity-60 transition-all cursor-pointer"
+          >
+            <span class="material-symbols-outlined text-[18px]">add</span>
+            <span>Thêm vào Hôm nay</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- SECTION: TODAY'S TASKS LIST (Stitch hômNay.html) -->
+    <section aria-label="Danh sách công việc hôm nay" class="rounded-2xl bg-surface-container-lowest p-5 sm:p-6 shadow-sm flex flex-col gap-4 border border-[#E4DCC8]/60">
+      <div class="flex items-center justify-between pb-2 border-b border-surface-container-high">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary text-[22px]">calendar_today</span>
+          <h2 class="font-headline-sm text-on-surface font-bold">
+            @switch (todayService.activeSmartView()) {
+              @case ('overdue') { Việc quá hạn ({{ todayService.displayedTasks().length }}) }
+              @case ('upcoming7') { Sắp đến hạn 7 ngày ({{ todayService.displayedTasks().length }}) }
+              @case ('backlog') { Hàng chờ Backlog ({{ todayService.displayedTasks().length }}) }
+              @default { Hàng đợi Hôm nay ({{ todayService.displayedTasks().length }}) }
+            }
+          </h2>
+        </div>
+
+        @if (todayService.isLoading()) {
+          <span class="font-label-sm text-outline flex items-center gap-1.5">
+            <span class="material-symbols-outlined animate-spin text-[16px]">progress_activity</span>
+            Đang tải...
+          </span>
+        }
+      </div>
+
+      @if (todayService.displayedTasks().length === 0 && !todayService.isLoading()) {
+        <div class="p-8 rounded-xl bg-surface-container-low border border-dashed border-outline-variant text-center space-y-1">
+          <p class="font-title-sm text-on-surface">Chưa có công việc nào trong góc nhìn này</p>
+          <p class="font-body-sm text-outline">Hãy dùng khung Thêm nhanh ở trên hoặc chuyển tab Smart View khác.</p>
+        </div>
+      } @else {
+        <ul class="flex flex-col gap-3">
+          @for (task of todayService.displayedTasks(); track task.id) {
+            <li [class]="task.status === 'done'
+              ? 'group flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-surface-container-low opacity-75 transition-all'
+              : 'group flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-surface-container-low hover:bg-surface-container transition-all'">
+              <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+                <button
+                  type="button"
+                  (click)="toggleDone(task)"
+                  [attr.aria-label]="task.status === 'done' ? 'Bỏ hoàn thành ' + task.title : 'Đánh dấu hoàn thành ' + task.title"
+                  [class]="task.status === 'done'
+                    ? 'mt-1 sm:mt-0 w-6 h-6 rounded-lg bg-primary text-on-primary flex items-center justify-center shrink-0 transition-all active:scale-90 cursor-pointer'
+                    : 'mt-1 sm:mt-0 w-6 h-6 rounded-lg bg-surface-container-lowest border border-outline-variant hover:border-primary text-transparent flex items-center justify-center shrink-0 transition-all active:scale-90 cursor-pointer'"
+                >
+                  @if (task.status === 'done') {
+                    <span class="material-symbols-outlined text-[16px]">check</span>
+                  }
+                </button>
+
+                <div class="flex flex-col gap-1.5 min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <p [class]="task.status === 'done' ? 'font-title-sm text-on-surface-variant line-through' : 'font-title-sm text-on-surface font-bold'">
+                      {{ task.title }}
+                    </p>
+                    @if (task.is_overdue) {
+                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-error text-on-error font-label-sm">
+                        <span class="material-symbols-outlined text-[13px]">alarm</span>
+                        Quá hạn
+                      </span>
+                    }
+                    @if (task.status === 'in_progress') {
+                      <span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm inline-flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-primary animate-ping"></span> Đang làm
+                      </span>
+                    }
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm">
+                      <span class="w-2 h-2 rounded-full" [style.background-color]="task.context_color"></span>
+                      {{ task.context_name }}
+                    </span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm">
+                      {{ task.project_name }}
+                    </span>
+                    <span class="text-outline font-label-sm flex items-center gap-1">
+                      <span class="material-symbols-outlined text-[14px]">timer</span>
+                      {{ task.est_hours }}h dự kiến
+                    </span>
+                    <span class="px-2 py-0.5 rounded-full bg-surface-variant text-on-surface-variant font-label-sm">
+                      Ưu tiên: {{ priorityLabel(task.priority) }}
+                    </span>
+                    @if (task.hard_deadline) {
+                      <span class="px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm">
+                        Hard DL: {{ task.hard_deadline }}
+                      </span>
+                    }
+                  </div>
+
+                  @if (task.status === 'blocked') {
+                    <p class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm w-fit">
+                      <span class="material-symbols-outlined text-[13px]">pause_circle</span>
+                      <span>Đang bị chặn: {{ task.blocker_reason || 'Chưa rõ lý do' }}@if (task.pic_name) { (PIC: {{ task.pic_name }})}</span>
+                    </p>
+                  }
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+                @if (task.status !== 'done') {
+                  <button
+                    type="button"
+                    (click)="startFocusSession()"
+                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-primary text-on-primary font-label-md shadow-xs hover:bg-primary-container transition-all cursor-pointer"
+                  >
+                    <span class="material-symbols-outlined text-[15px]">bolt</span>
+                    <span>Bắt đầu Focus</span>
+                  </button>
+                  <button
+                    type="button"
+                    (click)="onDeferToTomorrow(task)"
+                    [disabled]="todayService.isSaving()"
+                    [attr.aria-label]="'Hoãn nhanh sang ngày mai: ' + task.title"
+                    title="Hoãn +1 ngày"
+                    class="px-3 py-1.5 rounded-full border border-[#E4DCC8] bg-[#FAF6EE] hover:bg-surface-container font-label-sm text-on-surface-variant inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <span class="material-symbols-outlined text-[15px]">snooze</span>
+                    <span>Hoãn mai</span>
+                  </button>
+                }
+                <select
+                  [value]="task.status"
+                  (change)="onStatusSelectChange(task, $any($event.target).value)"
+                  [attr.aria-label]="'Trạng thái của ' + task.title"
+                  class="px-3.5 py-1.5 rounded-full border border-[#E4DCC8] bg-surface-container-lowest font-label-md text-on-surface focus:outline-none focus:border-primary cursor-pointer"
+                >
+                  <option value="todo">Cần làm</option>
+                  <option value="in_progress">Đang làm</option>
+                  <option value="blocked">Bị chặn</option>
+                  <option value="done">Hoàn thành</option>
+                  <option value="overdue">Quá hạn</option>
+                  <option value="backlog">Đẩy về Backlog</option>
+                </select>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  </div>
+
+  <!-- RIGHT COLUMN: CAPACITY GUARDRAIL & SCHEDULE (Stitch hômNay.html + kếHoạchNăngLực.html) -->
+  <div class="lg:col-span-4 flex flex-col gap-6">
+    <!-- CARD 1: DAILY CAPACITY & ENERGY -->
+    <section aria-label="Bảng theo dõi năng lực ngày" class="rounded-2xl bg-surface-container-lowest p-5 shadow-sm border border-[#E4DCC8]/80 flex flex-col gap-4">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-tertiary text-[20px]">bolt</span>
+          <h2 class="font-title-md text-on-surface font-bold">Năng lượng ngày</h2>
+        </div>
+
+        <span
+          role="status"
+          aria-label="Trạng thái năng lực ngày"
+          [class]="'px-2.5 py-0.5 rounded-full font-label-sm border ' + capacityBadge().classes"
+        >
+          {{ todayService.capacity()?.utilization_pct ?? 0 }}% · {{ capacityBadge().label }}
+        </span>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <div class="flex items-baseline justify-between">
+          <span class="font-headline-sm text-on-surface font-bold">
+            {{ todayService.capacity()?.scheduled_hours ?? 0 }}h
+            <span class="font-body-sm text-outline font-medium">/ {{ netAvailableHours() }}h rảnh</span>
+          </span>
+          <span class="font-label-sm text-outline">
+            Định mức {{ todayService.capacity()?.available_hours ?? 6 }}h · Cố định {{ todayService.capacity()?.fixed_hours ?? 0 }}h
+          </span>
+        </div>
+
+        <!-- Progress Bar (Stitch thresholds: #4E9F68 / #F59E0B / #EF4444) -->
+        <div class="w-full h-3 rounded-full bg-surface-container overflow-hidden p-0.5">
+          <div
+            [class]="'h-full rounded-full transition-all duration-300 ' + capacityBadge().barClass"
+            [style.width.%]="capacityBarWidth()"
+          ></div>
+        </div>
+
+        <!-- 3-Threshold Legend (Stitch kếHoạchNăngLực.html) -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-outline font-label-sm pt-1">
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#4E9F68]"></span> &lt;85%</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#F59E0B]"></span> 85–100%</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#EF4444]"></span> &gt;100%</span>
+        </div>
+      </div>
+
+      @if (todayService.capacity()?.status_flag === 'overload') {
+        <p role="alert" class="p-3 rounded-xl bg-error-container text-on-error-container font-label-sm flex items-start gap-2">
+          <span class="material-symbols-outlined text-[16px] shrink-0">warning</span>
+          <span>Lịch công việc hôm nay đang vượt quá 100% năng lực khả dụng. Hãy cân nhắc dời bớt sang ngày khác.</span>
+        </p>
+      }
+
+      <!-- Mascot Sprout Advice Box (Stitch hômNay.html) -->
+      <div class="rounded-xl bg-surface-container-low p-3.5 flex items-start gap-3">
+        <div class="text-2xl select-none">🌱</div>
+        <div class="flex flex-col gap-0.5">
+          <span class="font-title-sm text-primary font-bold">Mầm khuyên:</span>
+          <p class="font-body-sm text-on-surface-variant leading-snug">
+            @if (todayService.capacity()?.status_flag === 'overload') {
+              Bạn đang xếp vượt quỹ giờ rảnh hôm nay. Hãy đẩy bớt việc chưa gấp sang ngày mai nhé!
+            } @else if (todayService.capacity()?.status_flag === 'warning') {
+              Quỹ giờ hôm nay đang cận ngưỡng. Tránh nhận thêm việc mới để giữ tinh thần thư giãn nhé!
+            } @else {
+              Nhịp độ hôm nay rất cân bằng. Bạn vẫn còn khoảng đệm an toàn để tập trung sâu.
+            }
+          </p>
+        </div>
+      </div>
+
+      <!-- Daily Override Control -->
+      <div class="pt-3 border-t border-surface-container-high flex flex-wrap items-end gap-2.5">
+        <div class="flex-1 min-w-[140px]">
+          <label for="capacity-hours" class="block font-label-sm text-outline mb-1">
+            Điều chỉnh giờ khả dụng ngày này
+          </label>
+          <input
+            id="capacity-hours"
+            type="number"
+            min="0"
+            max="24"
+            step="0.5"
+            [value]="overrideHours()"
+            (input)="overrideHours.set(+$any($event.target).value)"
+            class="w-full px-3 py-2 rounded-xl bg-[#FAF6EE] border border-[#E4DCC8] font-body-sm text-on-surface focus:outline-none focus:border-primary"
+          />
+        </div>
+        <button
+          type="button"
+          (click)="onSaveCapacityOverride()"
+          [disabled]="todayService.isSaving()"
+          class="px-4 py-2 rounded-full bg-surface-container-lowest text-on-surface font-label-md border border-[#E4DCC8] shadow-[0_2px_0_0_#E4DCC8] hover:bg-surface-container-low transition-all cursor-pointer disabled:opacity-60"
+        >
+          Cập nhật định mức
+        </button>
+      </div>
+
+      <!-- Weekday Default Capacity Config (FR-11, VAL-D06) -->
+      <div class="pt-2 border-t border-surface-container-high">
+        <button
+          type="button"
+          (click)="isWeekdayConfigOpen.set(!isWeekdayConfigOpen())"
+          class="text-xs font-semibold text-primary hover:underline cursor-pointer"
+        >
+          {{ isWeekdayConfigOpen() ? 'Ẩn định mức theo thứ' : 'Thiết lập định mức theo thứ (T2–CN)' }}
+        </button>
+
+        @if (isWeekdayConfigOpen()) {
+          <form (submit)="onSaveWeekdayCapacity($event)" class="mt-3 grid grid-cols-12 gap-2 items-end" novalidate>
+            <div class="col-span-5">
+              <label for="weekday-select" class="block font-label-sm text-outline mb-1">Thứ</label>
+              <select
+                id="weekday-select"
+                [value]="selectedWeekday()"
+                (change)="selectedWeekday.set(+$any($event.target).value)"
+                class="w-full px-2.5 py-1.5 rounded-xl bg-[#FAF6EE] border border-[#E4DCC8] font-body-sm"
+              >
+                @for (w of todayService.weekdaySettings(); track w.weekday) {
+                  <option [value]="w.weekday">{{ w.label }} ({{ w.available_hours }}h)</option>
+                }
+              </select>
+            </div>
+            <div class="col-span-4">
+              <label for="weekday-hours" class="block font-label-sm text-outline mb-1">Giờ</label>
+              <input
+                id="weekday-hours"
+                type="text"
+                inputmode="decimal"
+                [value]="weekdayHours()"
+                (input)="weekdayHours.set($any($event.target).value)"
+                class="w-full px-2.5 py-1.5 rounded-xl bg-[#FAF6EE] border border-[#E4DCC8] font-body-sm"
+              />
+            </div>
+            <div class="col-span-3">
+              <button
+                type="submit"
+                [disabled]="todayService.isSaving()"
+                class="w-full py-1.5 rounded-xl bg-primary text-on-primary font-label-sm cursor-pointer"
+              >
+                Lưu thứ
+              </button>
+            </div>
+          </form>
+        }
+      </div>
+    </section>
+
+    <!-- CARD 2: FIXED EVENTS (MINI TIMELINE + CRUD FR-12) -->
+    <section aria-label="Lịch cố định trong ngày" class="rounded-2xl bg-surface-container-lowest p-5 shadow-sm border border-[#E4DCC8]/80 flex flex-col gap-4">
+      <div class="flex items-center justify-between pb-2 border-b border-surface-container-high">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-secondary text-[20px]">event_note</span>
+          <h3 class="font-title-md text-on-surface font-bold">Lịch cố định hôm nay</h3>
+        </div>
+        <button
+          type="button"
+          (click)="isEventFormOpen.set(!isEventFormOpen())"
+          class="px-3 py-1 rounded-full bg-surface-container text-on-surface font-label-sm hover:bg-surface-container-high cursor-pointer"
+        >
+          {{ isEventFormOpen() ? 'Đóng' : '+ Thêm lịch' }}
+        </button>
+      </div>
+
+      @if (isEventFormOpen()) {
+        <form (submit)="onCreateCalendarEvent($event)" class="space-y-2.5 p-3 rounded-xl bg-surface-container-low border border-[#E4DCC8]" novalidate>
+          <div>
+            <label for="event-title" class="block font-label-sm text-outline mb-1">Tên sự kiện cố định</label>
+            <input
+              id="event-title"
+              type="text"
+              placeholder="Ví dụ: Học trên lớp"
+              [value]="newEventTitle()"
+              (input)="newEventTitle.set($any($event.target).value)"
+              class="w-full px-3 py-1.5 rounded-xl bg-white border border-[#E4DCC8] font-body-sm"
+            />
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label for="event-cat" class="block font-label-sm text-outline mb-1">Loại</label>
+              <select
+                id="event-cat"
+                [value]="newEventCategory()"
+                (change)="newEventCategory.set($any($event.target).value)"
+                class="w-full px-2 py-1.5 rounded-xl bg-white border border-[#E4DCC8] font-label-sm"
+              >
+                <option value="class">Lớp học</option>
+                <option value="meeting">Họp</option>
+                <option value="personal">Cá nhân</option>
+              </select>
+            </div>
+            <div>
+              <label for="event-start" class="block font-label-sm text-outline mb-1">Bắt đầu</label>
+              <input
+                id="event-start"
+                type="time"
+                [value]="newEventStart()"
+                (change)="newEventStart.set($any($event.target).value)"
+                class="w-full px-2 py-1.5 rounded-xl bg-white border border-[#E4DCC8] font-label-sm"
+              />
+            </div>
+            <div>
+              <label for="event-end" class="block font-label-sm text-outline mb-1">Kết thúc</label>
+              <input
+                id="event-end"
+                type="time"
+                [value]="newEventEnd()"
+                (change)="newEventEnd.set($any($event.target).value)"
+                class="w-full px-2 py-1.5 rounded-xl bg-white border border-[#E4DCC8] font-label-sm"
+              />
+            </div>
+          </div>
+          <button
+            type="submit"
+            [disabled]="todayService.isSaving()"
+            class="w-full py-1.5 rounded-full bg-primary text-on-primary font-label-md cursor-pointer"
+          >
+            Lưu lịch cố định
+          </button>
+        </form>
+      }
+
+      @if (todayService.calendarEvents().length === 0) {
+        <p class="font-body-sm text-outline">Chưa có lịch cố định nào trong ngày này.</p>
+      } @else {
+        <ul class="flex flex-col gap-3">
+          @for (ev of todayService.calendarEvents(); track ev.id) {
+            <li class="flex items-center justify-between gap-2">
+              <div class="flex items-start gap-3 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-primary mt-1.5 shrink-0"></span>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-title-sm text-on-surface font-semibold truncate">{{ ev.title }}</span>
+                  <span class="font-label-sm text-outline">
+                    {{ ev.category }} · {{ ev.start_at.slice(11, 16) }}–{{ ev.end_at.slice(11, 16) }}
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                (click)="onDeleteCalendarEvent(ev.id)"
+                [attr.aria-label]="'Xóa lịch ' + ev.title"
+                class="p-1 rounded-full text-outline hover:text-error cursor-pointer shrink-0"
+              >
+                <span class="material-symbols-outlined text-[16px]">delete</span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  </div>
+</div>
+
+<!-- Blocked Reason Modal (RULE-01, Stitch rounded-[28px] modal style) -->
+@if (blockingTask(); as targetTask) {
+  <div
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="blocker-modal-title"
+    class="fixed inset-0 z-50 bg-[#F7FAF5]/70 backdrop-blur-[2px] flex items-center justify-center p-4"
+  >
+    <div class="w-full max-w-md bg-surface-container-lowest rounded-[28px] border border-[#E4DCC8] p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between pb-2 border-b border-surface-container">
+        <h3 id="blocker-modal-title" class="font-headline-sm font-bold text-on-surface">
+          Báo công việc bị chặn
+        </h3>
+        <button
+          type="button"
+          (click)="closeBlockerModal()"
+          aria-label="Đóng hộp thoại bị chặn"
+          class="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center text-outline cursor-pointer"
+        >
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+
+      <p class="font-body-sm text-on-surface-variant">
+        Công việc: <strong class="text-on-surface">{{ targetTask.title }}</strong>. Theo RULE-01, cần nhập ít nhất lý do hoặc người phụ trách (PIC).
+      </p>
+
+      @if (todayService.error()) {
+        <div role="alert" class="p-3 rounded-xl bg-error-container border border-error/25 text-on-error-container font-label-sm">
+          {{ todayService.error() }}
+        </div>
+      }
+
+      <form (submit)="confirmBlockedStatus($event)" class="space-y-3" novalidate>
+        <div>
+          <label for="blocker-reason" class="block font-label-sm uppercase tracking-wider text-outline mb-1">
+            Lý do bị chặn
+          </label>
+          <input
+            id="blocker-reason"
+            type="text"
+            placeholder="Ví dụ: Đang chờ tài liệu từ nhóm trưởng"
+            [value]="blockerReason()"
+            (input)="blockerReason.set($any($event.target).value)"
+            class="w-full px-3.5 py-2.5 rounded-2xl border border-[#E4DCC8] bg-[#FAF6EE] font-body-sm text-on-surface focus:outline-none focus:border-primary"
+          />
+        </div>
+
+        <div>
+          <label for="blocker-pic" class="block font-label-sm uppercase tracking-wider text-outline mb-1">
+            Người phụ trách (PIC)
+          </label>
+          <input
+            id="blocker-pic"
+            type="text"
+            placeholder="Ví dụ: Huỳnh Thy"
+            [value]="blockerPic()"
+            (input)="blockerPic.set($any($event.target).value)"
+            class="w-full px-3.5 py-2.5 rounded-2xl border border-[#E4DCC8] bg-[#FAF6EE] font-body-sm text-on-surface focus:outline-none focus:border-primary"
+          />
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button
+            type="button"
+            (click)="closeBlockerModal()"
+            class="px-4 py-2 rounded-full border border-[#E4DCC8] bg-surface-container-lowest font-label-md text-on-surface cursor-pointer"
+          >
+            Hủy
+          </button>
+          <button
+            type="submit"
+            [disabled]="todayService.isSaving()"
+            class="px-4 py-2 rounded-full bg-error text-on-error font-label-md cursor-pointer disabled:opacity-60"
+          >
+            Xác nhận bị chặn
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

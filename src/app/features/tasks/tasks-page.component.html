@@ -1,0 +1,1016 @@
+<!-- Top Context Header & Breadcrumb Bar (Stitch khôngGianViệc.html) -->
+<section class="flex flex-col gap-4">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <!-- Breadcrumb & Page Meta -->
+    <div class="flex items-center gap-2">
+      <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-primary-fixed text-on-primary-fixed font-title-sm shadow-sm">
+        🌱
+      </span>
+      <div class="flex items-center gap-1.5 font-label-md text-outline">
+        <span>{{ authService.activeWorkspace()?.name ?? 'My Keep track' }}</span>
+        <span class="text-outline-variant">›</span>
+        <span>Không gian việc</span>
+        <span class="text-outline-variant">›</span>
+        <span class="text-primary font-bold bg-surface-container px-2.5 py-0.5 rounded-full">
+          {{ activeContextLabel() }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Quick Action / Management Controls -->
+    <div class="flex flex-wrap items-center gap-2.5">
+      <div class="relative flex items-center">
+        <span class="material-symbols-outlined absolute left-3 text-[18px] text-outline pointer-events-none">filter_alt</span>
+        <input
+          type="text"
+          aria-label="Lọc công việc theo tên hoặc người phụ trách"
+          placeholder="Lọc theo tên, môn học, PIC..."
+          [value]="tasksService.searchQuery()"
+          (input)="tasksService.setSearchQuery($any($event.target).value)"
+          class="pl-9 pr-4 py-1.5 rounded-full bg-surface-container-lowest text-on-surface font-body-sm placeholder:text-outline shadow-sm border border-[#E4DCC8] focus:outline-none focus:ring-2 focus:ring-primary w-56 transition-all"
+        />
+      </div>
+
+      <button
+        type="button"
+        (click)="openProjectModal()"
+        class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-container-lowest text-on-surface font-label-lg border border-[#E4DCC8] shadow-sm hover:bg-surface-container active:translate-y-0.5 transition-all cursor-pointer"
+      >
+        <span class="material-symbols-outlined text-[18px] text-tertiary">tune</span>
+        <span>Thêm Môn học / Dự án</span>
+      </button>
+
+      <button
+        type="button"
+        (click)="openCreateModal('backlog')"
+        class="flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#4E9F68] text-white font-title-sm border-b-[3px] border-[#3B7E51] hover:bg-primary-container active:translate-y-[2px] active:border-b-0 transition-all cursor-pointer"
+      >
+        <span class="material-symbols-outlined text-[18px]">add</span>
+        <span>Tạo việc mới</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Filter Pills & View Switcher Row (Stitch khôngGianViệc.html) -->
+  <div class="flex flex-wrap items-center justify-between gap-4 p-3 rounded-2xl bg-surface-container-low shadow-sm border border-[#E4DCC8]/60">
+    <!-- Context Switcher Tabs -->
+    <div role="tablist" aria-label="Lọc theo bối cảnh" class="flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="tasksService.selectedContextId() === 'all'"
+        (click)="tasksService.setContextFilter('all')"
+        [class]="tasksService.selectedContextId() === 'all'
+          ? 'flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary text-on-primary font-label-md shadow-sm transition-transform cursor-pointer'
+          : 'flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-container-lowest text-on-surface-variant font-label-md shadow-sm hover:bg-surface-container transition-all cursor-pointer'"
+      >
+        <span>Tất cả</span>
+        <span [class]="tasksService.selectedContextId() === 'all'
+          ? 'px-1.5 py-0.5 rounded-full bg-white/20 text-on-primary font-label-sm'
+          : 'px-1.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm'">
+          {{ tasksService.allTasks().length }}
+        </span>
+      </button>
+
+      @for (ctx of authService.contexts(); track ctx.id) {
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="tasksService.selectedContextId() === ctx.id"
+          (click)="tasksService.setContextFilter(ctx.id)"
+          [class]="tasksService.selectedContextId() === ctx.id
+            ? 'flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary text-on-primary font-label-md shadow-sm transition-transform cursor-pointer'
+            : 'flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-container-lowest text-on-surface-variant font-label-md shadow-sm hover:bg-surface-container transition-all cursor-pointer'"
+        >
+          <span class="w-2 h-2 rounded-full" [style.background-color]="ctx.color_hex"></span>
+          <span>{{ ctx.name }}</span>
+          <span [class]="tasksService.selectedContextId() === ctx.id
+            ? 'px-1.5 py-0.5 rounded-full bg-white/20 text-on-primary font-label-sm'
+            : 'px-1.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm'">
+            {{ tasksService.contextCounts()[ctx.id] ?? 0 }}
+          </span>
+        </button>
+      }
+    </div>
+
+    <!-- View Switcher Segmented Pill -->
+    <div role="tablist" aria-label="Chọn chế độ hiển thị" class="flex items-center p-1 rounded-full bg-surface-container-high shadow-inner">
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="viewMode() === 'list'"
+        (click)="setViewMode('list')"
+        [class]="viewMode() === 'list'
+          ? 'flex items-center gap-1 px-3 py-1 rounded-full bg-primary text-on-primary font-label-sm shadow-sm cursor-pointer'
+          : 'flex items-center gap-1 px-3 py-1 rounded-full text-on-surface-variant font-label-sm hover:text-on-surface transition-colors cursor-pointer'"
+      >
+        <span class="material-symbols-outlined text-[16px]">view_list</span>
+        <span>Danh sách</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="viewMode() === 'table'"
+        (click)="setViewMode('table')"
+        [class]="viewMode() === 'table'
+          ? 'flex items-center gap-1 px-3 py-1 rounded-full bg-primary text-on-primary font-label-sm shadow-sm cursor-pointer'
+          : 'flex items-center gap-1 px-3 py-1 rounded-full text-on-surface-variant font-label-sm hover:text-on-surface transition-colors cursor-pointer'"
+      >
+        <span class="material-symbols-outlined text-[16px]">table_chart</span>
+        <span>Bảng</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="viewMode() === 'kanban'"
+        (click)="setViewMode('kanban')"
+        [class]="viewMode() === 'kanban'
+          ? 'flex items-center gap-1 px-3 py-1 rounded-full bg-primary text-on-primary font-label-sm shadow-sm cursor-pointer'
+          : 'flex items-center gap-1 px-3 py-1 rounded-full text-on-surface-variant font-label-sm hover:text-on-surface transition-colors cursor-pointer'"
+      >
+        <span class="material-symbols-outlined text-[16px]">view_kanban</span>
+        <span>Kanban</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="viewMode() === 'calendar'"
+        (click)="setViewMode('calendar')"
+        [class]="viewMode() === 'calendar'
+          ? 'flex items-center gap-1 px-3 py-1 rounded-full bg-primary text-on-primary font-label-sm shadow-sm cursor-pointer'
+          : 'flex items-center gap-1 px-3 py-1 rounded-full text-on-surface-variant font-label-sm hover:text-on-surface transition-colors cursor-pointer'"
+      >
+        <span class="material-symbols-outlined text-[16px]">calendar_month</span>
+        <span>Lịch</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- Error Alert -->
+@if (tasksService.error() && !isCreateModalOpen() && !selectedTask() && !isProjectModalOpen()) {
+  <div role="alert" class="p-4 rounded-2xl bg-error-container border border-error/25 text-on-error-container font-body-sm font-semibold flex items-center justify-between gap-3">
+    <span>{{ tasksService.error() }}</span>
+    <button type="button" (click)="tasksService.clearError()" aria-label="Đóng thông báo lỗi" class="p-1 rounded-full cursor-pointer">
+      <span class="material-symbols-outlined text-[18px]">close</span>
+    </button>
+  </div>
+}
+
+<!-- VIEW 1: KANBAN WORKSPACE BOARD (Stitch khôngGianViệc.html 4 Columns) -->
+@if (viewMode() === 'kanban') {
+  <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 items-start">
+    <!-- COLUMN 1: BACKLOG -->
+    <section aria-label="Cột Backlog" class="flex flex-col gap-3 p-3.5 rounded-2xl bg-surface-container-low shadow-sm">
+      <div class="flex items-center justify-between px-1.5 py-1">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-outline"></span>
+          <h2 class="font-title-sm text-on-surface">Backlog</h2>
+          <span class="px-2 py-0.5 rounded-full bg-surface-container text-outline font-label-sm font-bold">
+            {{ tasksService.backlogTasks().length }}
+          </span>
+        </div>
+        <button
+          type="button"
+          (click)="openCreateModal('backlog')"
+          aria-label="Thêm thẻ vào Backlog"
+          class="w-7 h-7 rounded-full flex items-center justify-center bg-surface-container-lowest text-outline hover:text-primary shadow-xs transition-all cursor-pointer"
+        >
+          <span class="material-symbols-outlined text-[18px]">add</span>
+        </button>
+      </div>
+
+      <button
+        type="button"
+        (click)="openCreateModal('backlog')"
+        class="w-full py-2 px-3 rounded-xl bg-surface-container/60 hover:bg-surface-container text-outline hover:text-primary font-body-sm flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+      >
+        <span class="material-symbols-outlined text-[18px]">add_circle</span>
+        <span>Thêm thẻ vào Backlog</span>
+      </button>
+
+      <div class="flex flex-col gap-3">
+        @for (task of tasksService.backlogTasks(); track task.id) {
+          <article
+            (click)="openDetailDrawer(task)"
+            class="p-4 rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-shadow flex flex-col gap-2.5 cursor-pointer border border-transparent hover:border-[#E4DCC8]"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-surface-container text-primary font-label-sm font-bold truncate">
+                {{ task.project_name }}
+              </span>
+              <span class="text-outline material-symbols-outlined text-[18px]">more_horiz</span>
+            </div>
+            <h3 class="font-title-sm text-on-surface leading-snug">{{ task.title }}</h3>
+            <div class="flex items-center justify-between pt-1 font-label-sm text-on-surface-variant">
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full" [style.background-color]="task.context_color"></span>
+                  <span>{{ task.context_name }}</span>
+                </span>
+                @if (subtaskStats(task.id).total > 0) {
+                  <span class="inline-flex items-center gap-0.5 text-outline">
+                    <span class="material-symbols-outlined text-[14px]">check_box</span>
+                    <span>{{ subtaskStats(task.id).done }}/{{ subtaskStats(task.id).total }}</span>
+                  </span>
+                }
+              </div>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container text-outline font-bold">
+                <span class="material-symbols-outlined text-[14px]">schedule</span>
+                <span>{{ task.est_hours }}h</span>
+              </span>
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+
+    <!-- COLUMN 2: CẦN LÀM (TO DO) -->
+    <section aria-label="Cột Cần làm" class="flex flex-col gap-3 p-3.5 rounded-2xl bg-surface-container-low shadow-sm">
+      <div class="flex items-center justify-between px-1.5 py-1">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
+          <h2 class="font-title-sm text-on-surface">Cần làm</h2>
+          <span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm font-bold">
+            {{ tasksService.todoTasks().length }}
+          </span>
+        </div>
+        <button
+          type="button"
+          (click)="openCreateModal('todo')"
+          aria-label="Thêm thẻ Cần làm"
+          class="w-7 h-7 rounded-full flex items-center justify-center bg-surface-container-lowest text-outline hover:text-primary shadow-xs transition-all cursor-pointer"
+        >
+          <span class="material-symbols-outlined text-[18px]">add</span>
+        </button>
+      </div>
+
+      <button
+        type="button"
+        (click)="openCreateModal('todo')"
+        class="w-full py-2 px-3 rounded-xl bg-surface-container/60 hover:bg-surface-container text-outline hover:text-primary font-body-sm flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+      >
+        <span class="material-symbols-outlined text-[18px]">add_circle</span>
+        <span>Thêm thẻ cần làm</span>
+      </button>
+
+      <div class="flex flex-col gap-3">
+        @for (task of tasksService.todoTasks(); track task.id) {
+          <article
+            (click)="openDetailDrawer(task)"
+            class="p-4 rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-shadow flex flex-col gap-2.5 cursor-pointer border border-transparent hover:border-[#E4DCC8]"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm font-bold truncate">
+                {{ task.project_name }}
+              </span>
+              @if (task.hard_deadline) {
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm font-bold shrink-0">
+                  <span class="material-symbols-outlined text-[13px]">alarm</span>
+                  <span>{{ task.hard_deadline }}</span>
+                </span>
+              } @else if (task.is_overdue) {
+                <span class="px-2 py-0.5 rounded-full bg-error text-on-error font-label-sm">Quá hạn</span>
+              }
+            </div>
+            <h3 class="font-title-sm text-on-surface leading-snug">{{ task.title }}</h3>
+            <div class="flex items-center justify-between pt-1 font-label-sm text-on-surface-variant">
+              <span class="inline-flex items-center gap-1">
+                <span class="material-symbols-outlined text-[14px]">event</span>
+                <span>{{ task.do_date || 'Chưa xếp ngày' }}</span>
+              </span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container text-outline font-bold">
+                <span class="material-symbols-outlined text-[14px]">schedule</span>
+                <span>{{ task.est_hours }}h</span>
+              </span>
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+
+    <!-- COLUMN 3: ĐANG LÀM (IN PROGRESS) -->
+    <section aria-label="Cột Đang làm" class="flex flex-col gap-3 p-3.5 rounded-2xl bg-surface-container-low shadow-sm">
+      <div class="flex items-center justify-between px-1.5 py-1">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+          <h2 class="font-title-sm text-on-surface">Đang làm</h2>
+          <span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm font-bold">
+            {{ tasksService.inProgressTasks().length }}
+          </span>
+        </div>
+        <button
+          type="button"
+          (click)="openCreateModal('in_progress')"
+          aria-label="Thêm thẻ Đang làm"
+          class="w-7 h-7 rounded-full flex items-center justify-center bg-surface-container-lowest text-outline hover:text-primary shadow-xs transition-all cursor-pointer"
+        >
+          <span class="material-symbols-outlined text-[18px]">add</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col gap-3">
+        @for (task of tasksService.inProgressTasks(); track task.id) {
+          <article
+            (click)="openDetailDrawer(task)"
+            class="p-4 rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-shadow flex flex-col gap-2.5 cursor-pointer border-l-4 border-primary"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm font-bold truncate">
+                {{ task.project_name }}
+              </span>
+              <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+            </div>
+            <h3 class="font-title-sm text-on-surface leading-snug">{{ task.title }}</h3>
+            <div class="flex items-center justify-between pt-1 font-label-sm text-on-surface-variant">
+              <span>{{ task.do_date || 'Chưa xếp ngày' }}</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container text-outline font-bold">
+                <span class="material-symbols-outlined text-[14px]">timer</span>
+                <span>{{ task.est_hours }}h</span>
+              </span>
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+
+    <!-- COLUMN 4: BỊ CHẶN & HOÀN THÀNH -->
+    <section aria-label="Cột Bị chặn và Hoàn thành" class="flex flex-col gap-3 p-3.5 rounded-2xl bg-surface-container-low shadow-sm">
+      <div class="flex items-center justify-between px-1.5 py-1">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-tertiary"></span>
+          <h2 class="font-title-sm text-on-surface">Bị chặn &amp; Xong</h2>
+          <span class="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm font-bold">
+            {{ tasksService.blockedTasks().length + tasksService.doneTasks().length }}
+          </span>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-3">
+        @for (task of tasksService.blockedTasks(); track task.id) {
+          <article
+            (click)="openDetailDrawer(task)"
+            class="p-4 rounded-xl bg-[#FFFBEB] border border-dashed border-amber-400 shadow-sm hover:shadow-md transition-shadow flex flex-col gap-2 cursor-pointer"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm font-bold">
+                {{ statusLabel(task.status) }}
+              </span>
+              <span class="font-label-sm text-outline">{{ task.est_hours }}h</span>
+            </div>
+            <h3 class="font-title-sm text-on-surface leading-snug">{{ task.title }}</h3>
+            @if (task.blocker_reason || task.pic_name) {
+              <p class="font-label-sm text-amber-900">
+                {{ task.blocker_reason || 'Đang chờ' }} @if (task.pic_name) { · PIC: {{ task.pic_name }} }
+              </p>
+            }
+          </article>
+        }
+
+        @for (task of tasksService.doneTasks(); track task.id) {
+          <article
+            (click)="openDetailDrawer(task)"
+            class="p-4 rounded-xl bg-surface-container-lowest/70 opacity-80 shadow-xs hover:opacity-100 transition-all flex flex-col gap-2 cursor-pointer"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-brand-100 text-brand-700 font-label-sm font-bold">
+                Hoàn thành
+              </span>
+              <span class="font-label-sm text-outline">{{ task.est_hours }}h</span>
+            </div>
+            <h3 class="font-body-sm text-on-surface-variant line-through">{{ task.title }}</h3>
+          </article>
+        }
+      </div>
+    </section>
+  </div>
+}
+
+<!-- VIEW 2: LIST VIEW -->
+@if (viewMode() === 'list') {
+  <section aria-label="Danh sách công việc" class="rounded-2xl bg-surface-container-lowest p-5 shadow-sm border border-[#E4DCC8]/60">
+    <ul class="divide-y divide-surface-container">
+      @for (task of tasksService.mainTasks(); track task.id) {
+        <li
+          (click)="openDetailDrawer(task)"
+          class="py-3.5 px-3 rounded-xl hover:bg-surface-container-low flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer transition-colors"
+        >
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full shrink-0" [style.background-color]="task.context_color"></span>
+            <div class="min-w-0">
+              <p [class]="task.status === 'done' ? 'font-title-sm text-on-surface-variant line-through truncate' : 'font-title-sm text-on-surface truncate'">
+                {{ task.title }}
+              </p>
+              <p class="font-label-sm text-outline">
+                {{ task.context_name }} · {{ task.project_name }} · {{ task.est_hours }}h
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            @if (task.is_overdue) {
+              <span class="px-2 py-0.5 rounded-full bg-error text-on-error font-label-sm">Quá hạn</span>
+            }
+            <span class="px-2.5 py-1 rounded-full bg-surface-container text-on-surface font-label-sm">
+              {{ statusLabel(task.status) }}
+            </span>
+          </div>
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+<!-- VIEW 3: TABLE VIEW -->
+@if (viewMode() === 'table') {
+  <section aria-label="Bảng công việc" class="rounded-2xl bg-surface-container-lowest shadow-sm border border-[#E4DCC8]/60 overflow-x-auto">
+    <table class="w-full text-left border-collapse">
+      <thead>
+        <tr class="border-b border-surface-container-high font-label-sm uppercase text-outline bg-surface-container-low">
+          <th class="py-3 px-4">Tên công việc</th>
+          <th class="py-3 px-4">Bối cảnh / Môn</th>
+          <th class="py-3 px-4">Trạng thái</th>
+          <th class="py-3 px-4">Do-Date</th>
+          <th class="py-3 px-4">Hạn cứng</th>
+          <th class="py-3 px-4">Giờ</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-surface-container font-body-sm">
+        @for (task of tasksService.mainTasks(); track task.id) {
+          <tr (click)="openDetailDrawer(task)" class="hover:bg-surface-container-low cursor-pointer transition-colors">
+            <td class="py-3 px-4 font-semibold text-on-surface">{{ task.title }}</td>
+            <td class="py-3 px-4 text-outline">{{ task.context_name }} · {{ task.project_name }}</td>
+            <td class="py-3 px-4">
+              <span class="px-2.5 py-0.5 rounded-full bg-surface-container font-label-sm">{{ statusLabel(task.status) }}</span>
+            </td>
+            <td class="py-3 px-4 text-outline">{{ task.do_date || '—' }}</td>
+            <td class="py-3 px-4 text-outline">{{ task.hard_deadline || '—' }}</td>
+            <td class="py-3 px-4 font-semibold">{{ task.est_hours }}h</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+}
+
+<!-- VIEW 4: CALENDAR VIEW (FR-05) -->
+@if (viewMode() === 'calendar') {
+  <section aria-label="Lịch công việc" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    @if (tasksService.calendarGroupedTasks().length === 0) {
+      <div class="col-span-full p-8 rounded-2xl bg-surface-container-lowest border border-dashed border-outline-variant text-center text-outline">
+        Không có công việc nào khớp bộ lọc để hiển thị trên lịch.
+      </div>
+    } @else {
+      @for (group of tasksService.calendarGroupedTasks(); track group.date) {
+        <div class="rounded-2xl bg-surface-container-lowest p-4 shadow-sm border border-[#E4DCC8]/70 flex flex-col gap-3">
+          <div class="flex items-center justify-between pb-2 border-b border-surface-container">
+            <span class="font-title-sm text-primary font-bold flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[18px]">event</span>
+              {{ group.date }}
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-surface-container font-label-sm text-outline">
+              {{ group.tasks.length }} việc
+            </span>
+          </div>
+          <ul class="space-y-2">
+            @for (task of group.tasks; track task.id) {
+              <li
+                (click)="openDetailDrawer(task)"
+                class="p-3 rounded-xl bg-surface-container-low hover:bg-surface-container cursor-pointer transition-colors flex flex-col gap-1"
+              >
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-title-sm text-on-surface truncate">{{ task.title }}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-white text-[11px] font-bold shrink-0">{{ statusLabel(task.status) }}</span>
+                </div>
+                <div class="flex items-center justify-between font-label-sm text-outline">
+                  <span>{{ task.project_name }}</span>
+                  <span>{{ task.est_hours }}h</span>
+                </div>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    }
+  </section>
+}
+
+<!-- MODAL TẠO CÔNG VIỆC MỚI (Stitch nhậpNhanhTask.html SCR-M1) -->
+@if (isCreateModalOpen()) {
+  <div
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="create-task-title"
+    class="fixed inset-0 z-50 bg-[#F7FAF5]/70 backdrop-blur-[2px] flex items-center justify-center p-4"
+  >
+    <div class="w-full max-w-[560px] bg-surface-container-lowest rounded-[28px] p-6 shadow-xl flex flex-col gap-4 border border-[#E4DCC8] max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-2 border-b border-surface-container">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-full bg-primary-fixed flex items-center justify-center text-on-primary-fixed-variant shadow-sm text-sm">🌱</span>
+          <h2 id="create-task-title" class="font-headline-sm font-bold text-on-surface">Tạo công việc mới</h2>
+        </div>
+        <button
+          type="button"
+          (click)="closeCreateModal()"
+          aria-label="Đóng hộp thoại tạo công việc"
+          class="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center text-outline cursor-pointer"
+        >
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+
+      @if (tasksService.error()) {
+        <div role="alert" class="p-3 rounded-xl bg-error-container text-on-error-container font-label-sm">
+          {{ tasksService.error() }}
+        </div>
+      }
+
+      <form (submit)="submitCreateTask($event)" class="flex flex-col gap-3.5" novalidate>
+        <div>
+          <label for="new-task-title" class="block font-label-sm uppercase tracking-wider text-outline mb-1">
+            Tên công việc
+          </label>
+          <input
+            id="new-task-title"
+            type="text"
+            placeholder="Nhập tên nhiệm vụ hoặc bài tập..."
+            [value]="newTitle()"
+            (input)="newTitle.set($any($event.target).value)"
+            class="w-full px-4 py-2.5 rounded-2xl bg-surface-container-lowest border-2 border-primary/40 focus:border-primary outline-none font-title-sm text-on-surface"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="new-task-status" class="block font-label-sm text-outline mb-1">Trạng thái</label>
+            <select
+              id="new-task-status"
+              [value]="newStatus()"
+              (change)="newStatus.set($any($event.target).value)"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-[#E4DCC8] font-body-sm text-on-surface"
+            >
+              <option value="backlog">Backlog</option>
+              <option value="todo">Cần làm</option>
+              <option value="in_progress">Đang làm</option>
+              <option value="blocked">Bị chặn</option>
+              <option value="done">Hoàn thành</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="new-task-priority" class="block font-label-sm text-outline mb-1">Độ ưu tiên</label>
+            <select
+              id="new-task-priority"
+              [value]="newPriority()"
+              (change)="newPriority.set($any($event.target).value)"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-[#E4DCC8] font-body-sm text-on-surface"
+            >
+              <option value="low">Thấp</option>
+              <option value="medium">Trung bình</option>
+              <option value="high">Cao</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="new-task-context" class="block font-label-sm text-outline mb-1">Bối cảnh</label>
+            <select
+              id="new-task-context"
+              [value]="newContextId()"
+              (change)="newContextId.set($any($event.target).value)"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-[#E4DCC8] font-body-sm text-on-surface"
+            >
+              @for (ctx of authService.contexts(); track ctx.id) {
+                <option [value]="ctx.id">{{ ctx.name }}</option>
+              }
+            </select>
+          </div>
+
+          <div>
+            <label for="new-task-hours" class="block font-label-sm text-outline mb-1">Thời lượng (giờ)</label>
+            <input
+              id="new-task-hours"
+              type="text"
+              inputmode="decimal"
+              placeholder="1.5"
+              [value]="newEstHours()"
+              (input)="newEstHours.set($any($event.target).value)"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-[#E4DCC8] font-body-sm text-on-surface"
+            />
+          </div>
+
+          <div>
+            <label for="new-task-section" class="block font-label-sm text-outline mb-1">Nhóm / Chương (tùy chọn)</label>
+            <input
+              id="new-task-section"
+              type="text"
+              placeholder="VD: Chương 3, Tuần 4..."
+              [value]="newSection()"
+              (input)="newSection.set($any($event.target).value)"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-[#E4DCC8] font-body-sm text-on-surface"
+            />
+          </div>
+
+          <div>
+            <label for="new-task-dodate" class="block font-label-sm text-outline mb-1">Ngày làm (Do-Date)</label>
+            <input
+              id="new-task-dodate"
+              type="date"
+              [value]="newDoDate()"
+              (change)="newDoDate.set($any($event.target).value)"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-[#E4DCC8] font-body-sm text-on-surface"
+            />
+          </div>
+
+          <div>
+            <label for="new-task-softdl" class="block font-label-sm text-outline mb-1">Hạn mềm (Soft DL)</label>
+            <input
+              id="new-task-softdl"
+              type="date"
+              [value]="newSoftDeadline()"
+              (change)="newSoftDeadline.set($any($event.target).value)"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-[#E4DCC8] font-body-sm text-on-surface"
+            />
+          </div>
+
+          <div>
+            <label for="new-task-harddl" class="block font-label-sm text-outline mb-1">Hạn cứng (Hard DL)</label>
+            <input
+              id="new-task-harddl"
+              type="date"
+              [value]="newHardDeadline()"
+              (change)="newHardDeadline.set($any($event.target).value)"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-[#E4DCC8] font-body-sm text-on-surface"
+            />
+          </div>
+        </div>
+
+        @if (createSoftDeadlineWarning(); as warn) {
+          <p role="status" class="p-2.5 rounded-xl bg-[#FFFBEB] border border-amber-300 text-amber-900 font-label-sm">
+            ⚠️ {{ warn }}
+          </p>
+        }
+
+        @if (newStatus() === 'blocked') {
+          <div class="p-3.5 rounded-2xl bg-[#FFFBEB] border-2 border-dashed border-[#F59E0B]/70 space-y-2.5">
+            <div>
+              <label for="new-blocker-reason" class="block font-label-sm text-amber-900 mb-1">Lý do bị chặn</label>
+              <input
+                id="new-blocker-reason"
+                type="text"
+                [value]="newBlockerReason()"
+                (input)="newBlockerReason.set($any($event.target).value)"
+                class="w-full px-3 py-2 rounded-xl bg-white border border-amber-300 font-body-sm"
+              />
+            </div>
+            <div>
+              <label for="new-blocker-pic" class="block font-label-sm text-amber-900 mb-1">Người phụ trách (PIC)</label>
+              <input
+                id="new-blocker-pic"
+                type="text"
+                [value]="newPicName()"
+                (input)="newPicName.set($any($event.target).value)"
+                class="w-full px-3 py-2 rounded-xl bg-white border border-amber-300 font-body-sm"
+              />
+            </div>
+          </div>
+        }
+
+        <div class="flex items-center justify-end gap-3 pt-2 border-t border-surface-container">
+          <button
+            type="button"
+            (click)="closeCreateModal()"
+            class="px-4 py-2 rounded-full bg-surface-container-low text-on-surface font-label-lg border border-[#E4DCC8] cursor-pointer"
+          >
+            Hủy
+          </button>
+          <button
+            type="submit"
+            [disabled]="tasksService.isSaving()"
+            class="flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-primary text-on-primary font-title-sm border-b-[3px] border-[#094826] hover:bg-primary-container cursor-pointer disabled:opacity-60"
+          >
+            <span class="material-symbols-outlined text-[18px]">check_circle</span>
+            <span>Lưu công việc</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<!-- RIGHT SLIDE-OVER DRAWER: CHI TIẾT TASK & LỊCH SỬ DỜI HẠN (Stitch nhậpNhanhTask.html SCR-02) -->
+@if (selectedTask(); as task) {
+  <div class="fixed inset-0 z-50 bg-[#F7FAF5]/60 backdrop-blur-[2px] flex justify-end">
+    <aside
+      role="dialog"
+      aria-modal="true"
+      aria-label="Chi tiết công việc"
+      class="w-full max-w-[440px] h-full bg-surface-container-lowest border-l border-[#E4DCC8] shadow-2xl flex flex-col justify-between overflow-hidden"
+    >
+      <div class="flex-1 overflow-y-auto p-6 flex flex-col gap-5">
+        <div class="flex items-center justify-between pb-2 border-b border-surface-container">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-full bg-surface-container-low text-primary font-label-sm font-bold border border-outline-variant/30">
+              {{ task.context_name }}
+            </span>
+            <span class="font-label-sm text-outline">{{ task.project_name }}</span>
+          </div>
+          <button
+            type="button"
+            (click)="closeDetailDrawer()"
+            aria-label="Đóng ngăn chi tiết"
+            class="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center text-outline cursor-pointer"
+          >
+            <span class="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
+
+        @if (tasksService.error()) {
+          <div role="alert" class="p-3 rounded-xl bg-error-container text-on-error-container font-label-sm">
+            {{ tasksService.error() }}
+          </div>
+        }
+
+        <form (submit)="submitUpdateTask($event)" class="flex flex-col gap-4" novalidate>
+          <div>
+            <label for="edit-task-title" class="block font-label-sm text-outline mb-1">Tên công việc</label>
+            <input
+              id="edit-task-title"
+              type="text"
+              [value]="editTitle()"
+              (input)="editTitle.set($any($event.target).value)"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-[#E4DCC8] font-title-sm text-on-surface"
+            />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="edit-task-status" class="block font-label-sm text-outline mb-1">Trạng thái tiến độ</label>
+              <select
+                id="edit-task-status"
+                [value]="editStatus()"
+                (change)="editStatus.set($any($event.target).value)"
+                class="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-[#E4DCC8] font-body-sm"
+              >
+                <option value="backlog">Backlog</option>
+                <option value="todo">Cần làm</option>
+                <option value="in_progress">Đang làm</option>
+                <option value="blocked">Bị chặn</option>
+                <option value="done">Hoàn thành</option>
+                <option value="overdue">Quá hạn</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="edit-task-hours" class="block font-label-sm text-outline mb-1">Dự kiến (giờ)</label>
+              <input
+                id="edit-task-hours"
+                type="text"
+                inputmode="decimal"
+                [value]="editEstHours()"
+                (input)="editEstHours.set($any($event.target).value)"
+                class="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-[#E4DCC8] font-body-sm"
+              />
+            </div>
+
+            <div>
+              <label for="edit-task-actual-hours" class="block font-label-sm text-outline mb-1">Thực tế (giờ)</label>
+              <input
+                id="edit-task-actual-hours"
+                type="text"
+                inputmode="decimal"
+                [value]="editActualHours()"
+                (input)="editActualHours.set($any($event.target).value)"
+                class="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-[#E4DCC8] font-body-sm"
+              />
+            </div>
+
+            <div>
+              <label for="edit-task-section" class="block font-label-sm text-outline mb-1">Nhóm / Section</label>
+              <input
+                id="edit-task-section"
+                type="text"
+                [value]="editSection()"
+                (input)="editSection.set($any($event.target).value)"
+                class="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-[#E4DCC8] font-body-sm"
+              />
+            </div>
+
+            <div>
+              <label for="edit-task-dodate" class="block font-label-sm text-outline mb-1">Ngày làm (Do-Date)</label>
+              <input
+                id="edit-task-dodate"
+                type="date"
+                [value]="editDoDate()"
+                (change)="editDoDate.set($any($event.target).value)"
+                class="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-[#E4DCC8] font-body-sm"
+              />
+            </div>
+
+            <div>
+              <label for="edit-task-softdl" class="block font-label-sm text-outline mb-1">Hạn mềm (Soft DL)</label>
+              <input
+                id="edit-task-softdl"
+                type="date"
+                [value]="editSoftDeadline()"
+                (change)="editSoftDeadline.set($any($event.target).value)"
+                class="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-[#E4DCC8] font-body-sm"
+              />
+            </div>
+
+            <div>
+              <label for="edit-task-harddl" class="block font-label-sm text-outline mb-1">Hạn cứng (Hard DL)</label>
+              <input
+                id="edit-task-harddl"
+                type="date"
+                [value]="editHardDeadline()"
+                (change)="editHardDeadline.set($any($event.target).value)"
+                class="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-[#E4DCC8] font-body-sm"
+              />
+            </div>
+          </div>
+
+          @if (editSoftDeadlineWarning(); as warn) {
+            <p role="status" class="p-2.5 rounded-xl bg-[#FFFBEB] border border-amber-300 text-amber-900 font-label-sm">
+              ⚠️ {{ warn }}
+            </p>
+          }
+
+          @if (editStatus() === 'blocked') {
+            <div class="p-4 rounded-2xl bg-[#FFFBEB] border-2 border-dashed border-[#F59E0B]/70 flex flex-col gap-2.5">
+              <div class="flex items-center gap-1.5 text-amber-900 font-title-sm">
+                <span class="material-symbols-outlined text-amber-600 text-[18px]">warning</span>
+                <span>Chi tiết lý do tắc nghẽn (RULE-01)</span>
+              </div>
+              <div>
+                <label for="edit-blocker-reason" class="block font-label-sm text-amber-800 mb-1">Lý do chặn</label>
+                <input
+                  id="edit-blocker-reason"
+                  type="text"
+                  [value]="editBlockerReason()"
+                  (input)="editBlockerReason.set($any($event.target).value)"
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-amber-300 font-body-sm"
+                />
+              </div>
+              <div>
+                <label for="edit-blocker-pic" class="block font-label-sm text-amber-800 mb-1">Người gỡ / PIC</label>
+                <input
+                  id="edit-blocker-pic"
+                  type="text"
+                  [value]="editPicName()"
+                  (input)="editPicName.set($any($event.target).value)"
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-amber-300 font-body-sm"
+                />
+              </div>
+            </div>
+          }
+
+          <div class="flex items-center justify-between gap-2 pt-2">
+            <button
+              type="button"
+              (click)="onDeleteSelectedTask()"
+              [disabled]="tasksService.isSaving()"
+              class="px-4 py-2 rounded-full bg-error-container text-on-error-container font-label-md cursor-pointer disabled:opacity-60"
+            >
+              Xóa việc
+            </button>
+            <button
+              type="submit"
+              [disabled]="tasksService.isSaving()"
+              class="px-5 py-2.5 rounded-full bg-primary text-on-primary font-title-sm border-b-[3px] border-[#094826] hover:bg-primary-container cursor-pointer disabled:opacity-60"
+            >
+              Lưu thay đổi
+            </button>
+          </div>
+        </form>
+
+        <!-- SUB-TASKS (FR-01 self-referencing parent_task_id) -->
+        <div class="pt-4 border-t border-surface-container space-y-2.5">
+          <h3 class="font-title-sm text-on-surface flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px] text-primary">checklist</span>
+            <span>Việc con (Sub-tasks · {{ (tasksService.subtasksMap()[task.id] ?? []).length }})</span>
+          </h3>
+
+          <form (submit)="onAddSubtask($event)" class="flex gap-2" novalidate>
+            <input
+              type="text"
+              aria-label="Tên việc con mới"
+              placeholder="Thêm việc con..."
+              [value]="newSubtaskTitle()"
+              (input)="newSubtaskTitle.set($any($event.target).value)"
+              class="flex-1 px-3 py-1.5 rounded-xl bg-surface-container-low border border-[#E4DCC8] font-body-sm"
+            />
+            <button
+              type="submit"
+              [disabled]="tasksService.isSaving()"
+              class="px-3 py-1.5 rounded-xl bg-primary text-on-primary font-label-sm cursor-pointer"
+            >
+              + Thêm
+            </button>
+          </form>
+
+          @if ((tasksService.subtasksMap()[task.id] ?? []).length > 0) {
+            <ul class="space-y-1.5">
+              @for (sub of tasksService.subtasksMap()[task.id]; track sub.id) {
+                <li class="flex items-center gap-2 p-2 rounded-xl bg-surface-container-low">
+                  <button
+                    type="button"
+                    (click)="onToggleSubtask(sub)"
+                    [attr.aria-label]="'Đánh dấu hoàn thành việc con ' + sub.title"
+                    [class]="sub.status === 'done'
+                      ? 'w-5 h-5 rounded bg-primary text-on-primary flex items-center justify-center cursor-pointer'
+                      : 'w-5 h-5 rounded border border-outline-variant bg-white flex items-center justify-center cursor-pointer'"
+                  >
+                    @if (sub.status === 'done') {
+                      <span class="material-symbols-outlined text-[14px]">check</span>
+                    }
+                  </button>
+                  <span [class]="sub.status === 'done' ? 'font-body-sm line-through text-outline' : 'font-body-sm text-on-surface'">
+                    {{ sub.title }}
+                  </span>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+
+        <!-- DEADLINE HISTORY (Audit trail bất biến) -->
+        <div class="pt-4 border-t border-surface-container space-y-2.5">
+          <h3 class="font-title-sm text-on-surface flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px] text-secondary">history</span>
+            <span>Lịch sử dời hạn ({{ tasksService.deadlineHistory().length }})</span>
+          </h3>
+          @if (tasksService.deadlineHistory().length === 0) {
+            <p class="font-body-sm text-outline">Chưa có lần dời hạn nào.</p>
+          } @else {
+            <ul class="space-y-2">
+              @for (item of tasksService.deadlineHistory(); track item.id) {
+                <li class="p-2.5 rounded-xl bg-surface-container-low font-label-sm text-on-surface-variant">
+                  <span class="font-bold text-on-surface">{{ fieldChangedLabel(item.field_changed) }}:</span>
+                  {{ item.old_date || 'Trống' }} → {{ item.new_date || 'Trống' }}
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </div>
+    </aside>
+  </div>
+}
+
+<!-- MODAL TẠO MÔN HỌC / DỰ ÁN -->
+@if (isProjectModalOpen()) {
+  <div
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="create-project-title"
+    class="fixed inset-0 z-50 bg-[#F7FAF5]/70 backdrop-blur-[2px] flex items-center justify-center p-4"
+  >
+    <div class="w-full max-w-md bg-surface-container-lowest rounded-[28px] border border-[#E4DCC8] p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between pb-2 border-b border-surface-container">
+        <h2 id="create-project-title" class="font-headline-sm font-bold text-on-surface">Thêm Môn học / Dự án</h2>
+        <button
+          type="button"
+          (click)="closeProjectModal()"
+          aria-label="Đóng hộp thoại tạo dự án"
+          class="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center text-outline cursor-pointer"
+        >
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+
+      <form (submit)="submitCreateProject($event)" class="space-y-3" novalidate>
+        <div>
+          <label for="project-name" class="block font-label-sm text-outline mb-1">Tên môn học / dự án</label>
+          <input
+            id="project-name"
+            type="text"
+            placeholder="Ví dụ: Cơ sở dữ liệu"
+            [value]="projectName()"
+            (input)="projectName.set($any($event.target).value)"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-[#E4DCC8] font-body-sm"
+          />
+        </div>
+        <div>
+          <label for="project-context" class="block font-label-sm text-outline mb-1">Thuộc bối cảnh</label>
+          <select
+            id="project-context"
+            [value]="projectContextId()"
+            (change)="projectContextId.set($any($event.target).value)"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-[#E4DCC8] font-body-sm"
+          >
+            @for (ctx of authService.contexts(); track ctx.id) {
+              <option [value]="ctx.id">{{ ctx.name }}</option>
+            }
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" (click)="closeProjectModal()" class="px-4 py-2 rounded-full border border-[#E4DCC8] font-label-md cursor-pointer">
+            Hủy
+          </button>
+          <button type="submit" [disabled]="tasksService.isSaving()" class="px-5 py-2 rounded-full bg-primary text-on-primary font-title-sm cursor-pointer">
+            Tạo dự án
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

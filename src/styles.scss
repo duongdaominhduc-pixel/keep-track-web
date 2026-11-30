@@ -1,1 +1,217 @@
-/* You can add global styles to this file, and also import other style files */
+@import "tailwindcss";
+
+@theme {
+  /* Legacy aliases */
+  --color-cream: #FFFDF7;
+  --color-butter: #FEF3C7;
+  --color-leaf: #4A7C59;
+  --color-leaf-soft: #E8F3EB;
+  --color-coral: #E07A5F;
+  --color-ink: #2B2D42;
+  --color-muted: #6B7280;
+
+  /* Stitch Auth tokens (đăngNhập.html) */
+  --color-brand-50: #f0fdf4;
+  --color-brand-100: #dcfce7;
+  --color-brand-200: #bbf7d0;
+  --color-brand-500: #4e9f68;
+  --color-brand-600: #3d8654;
+  --color-brand-700: #2d6a40;
+
+  --color-cream-50: #FFFDF7;
+  --color-cream-100: #FAF6EE;
+  --color-cream-200: #F5EFE0;
+  --color-cream-300: #E4DCC8;
+
+  --color-pastel-mint: #E6F4EA;
+  --color-pastel-yellow: #FEF9E7;
+  --color-pastel-amber: #FDE68A;
+  --color-pastel-coral: #FBE8E2;
+  --color-pastel-blue: #E3F2FD;
+
+  /* Stitch Material 3 Cozy tokens (hômNay.html / kếHoạchNăngLực.html) */
+  --color-primary: #0f6a39;
+  --color-primary-container: #31834f;
+  --color-primary-fixed: #a1f5b6;
+  --color-primary-fixed-dim: #86d89c;
+  --color-on-primary: #ffffff;
+  --color-on-primary-fixed: #00210d;
+  --color-on-primary-fixed-variant: #005229;
+  --color-on-primary-container: #f6fff4;
+
+  --color-secondary: #904c2e;
+  --color-secondary-container: #fea681;
+  --color-secondary-fixed: #ffdbce;
+  --color-secondary-fixed-dim: #ffb598;
+  --color-on-secondary: #ffffff;
+  --color-on-secondary-fixed: #370e00;
+  --color-on-secondary-container: #78391d;
+
+  --color-tertiary: #6e5e0d;
+  --color-tertiary-container: #bfab56;
+  --color-tertiary-fixed: #f9e287;
+  --color-tertiary-fixed-dim: #dcc66e;
+  --color-on-tertiary: #ffffff;
+  --color-on-tertiary-fixed: #221b00;
+  --color-on-tertiary-fixed-variant: #534600;
+  --color-on-tertiary-container: #4b3f00;
+
+  --color-error: #ba1a1a;
+  --color-error-container: #ffdad6;
+  --color-on-error: #ffffff;
+  --color-on-error-container: #93000a;
+
+  --color-background: #f7faf5;
+  --color-surface: #f7faf5;
+  --color-surface-bright: #f7faf5;
+  --color-surface-dim: #d8dbd6;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f1f4f0;
+  --color-surface-container: #ecefea;
+  --color-surface-container-high: #e6e9e4;
+  --color-surface-container-highest: #e0e3df;
+  --color-surface-variant: #e0e3df;
+
+  --color-on-surface: #191c1a;
+  --color-on-background: #191c1a;
+  --color-on-surface-variant: #3f4940;
+  --color-outline: #6f7a70;
+  --color-outline-variant: #bfc9be;
+
+  --color-inverse-surface: #2d312e;
+  --color-inverse-on-surface: #eff2ed;
+  --color-inverse-primary: #86d89c;
+  --color-surface-tint: #146c3b;
+
+  /* Fonts */
+  --font-sans: 'Plus Jakarta Sans', 'Quicksand', sans-serif;
+  --font-serif: 'Playfair Display', serif;
+  --font-display: 'Playfair Display', serif;
+
+  /* Spacing tokens */
+  --spacing-space-xs: 0.375rem;
+  --spacing-space-sm: 0.75rem;
+  --spacing-space-md: 1.25rem;
+  --spacing-space-lg: 2rem;
+  --spacing-space-xl: 3rem;
+  --spacing-gutter: 1.5rem;
+  --spacing-gutter-compact: 1rem;
+  --spacing-margin: 2rem;
+  --spacing-margin-compact: 1.25rem;
+
+  /* Shadows */
+  --shadow-cozy: 0 4px 20px -2px rgba(78, 159, 104, 0.08), 0 2px 6px -1px rgba(0, 0, 0, 0.04);
+  --shadow-card: 0 10px 30px -4px rgba(78, 90, 72, 0.08);
+  --shadow-tactile: 0 4px 0 0 #367347;
+}
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    overscroll-behavior: none;
+    background-color: #f7faf5;
+    color: #191c1a;
+    font-family: 'Quicksand', 'Plus Jakarta Sans', sans-serif;
+  }
+}
+
+/* Stitch Typography Utilities */
+.font-headline-xl {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.5rem;
+  line-height: 3rem;
+  font-weight: 700;
+}
+
+.font-headline-lg {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  line-height: 2.5rem;
+  font-weight: 600;
+}
+
+.font-headline-md {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 600;
+}
+
+.font-headline-sm {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+}
+
+.font-title-md {
+  font-family: 'Quicksand', sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.5rem;
+  font-weight: 700;
+}
+
+.font-title-sm {
+  font-family: 'Quicksand', sans-serif;
+  font-size: 1rem;
+  line-height: 1.375rem;
+  font-weight: 700;
+}
+
+.font-body-lg {
+  font-family: 'Quicksand', sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+  font-weight: 500;
+}
+
+.font-body-md {
+  font-family: 'Quicksand', sans-serif;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 500;
+}
+
+.font-body-sm {
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+}
+
+.font-label-lg {
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  letter-spacing: 0.02em;
+  font-weight: 700;
+}
+
+.font-label-md {
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  letter-spacing: 0.025em;
+  font-weight: 700;
+}
+
+.font-label-sm {
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.6875rem;
+  line-height: 0.875rem;
+  letter-spacing: 0.03em;
+  font-weight: 700;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}

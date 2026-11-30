@@ -1,0 +1,434 @@
+<div class="min-h-screen bg-background text-on-surface font-body-md antialiased">
+  <!-- Desktop Left Sidebar (Stitch hômNay.html) -->
+  <aside
+    aria-label="Thanh điều hướng chính"
+    class="hidden lg:flex fixed left-0 top-0 h-full w-60 bg-[#FBF7EE] z-50 flex-col justify-between p-4 border-r border-[#E4DCC8]"
+  >
+    <div class="flex flex-col gap-5">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-2.5 px-2 py-1">
+        <div class="w-8 h-8 rounded-full bg-primary-fixed flex items-center justify-center text-primary">
+          <span class="material-symbols-outlined text-[20px]">potted_plant</span>
+        </div>
+        <span class="font-headline-sm text-primary font-bold tracking-tight">Keep track</span>
+      </div>
+
+      <!-- Primary Tactile Quick Add Button -->
+      <button
+        type="button"
+        (click)="openQuickAddToday()"
+        aria-label="Nhập nhanh công việc"
+        class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-[#4E9F68] text-white font-title-sm border-b-[3px] border-[#3B7E51] hover:bg-primary-container active:translate-y-[3px] active:border-b-0 transition-all cursor-pointer"
+      >
+        <span class="material-symbols-outlined text-[18px]">add</span>
+        <span>Nhập nhanh</span>
+        <kbd class="text-[10px] bg-white/20 px-1.5 py-0.5 rounded-full font-label-sm">Ctrl+K</kbd>
+      </button>
+
+      <!-- Main Nav Group -->
+      <div class="flex flex-col gap-1">
+        <p class="px-2.5 text-[11px] font-label-sm uppercase tracking-wider text-outline font-bold">Chính</p>
+        <nav aria-label="Danh mục chức năng" class="flex flex-col gap-1">
+          @for (item of navItems; track item.key) {
+            <button
+              type="button"
+              (click)="selectTab(item.key)"
+              [attr.aria-current]="activeTab() === item.key ? 'page' : null"
+              [class]="activeTab() === item.key
+                ? 'w-full flex items-center justify-between px-3 py-2 transition-colors bg-[#E6F4EA] text-[#2D5A3A] font-bold rounded-xl cursor-pointer text-left'
+                : 'w-full flex items-center justify-between px-3 py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors cursor-pointer text-left'"
+            >
+              <span class="flex items-center gap-2.5 min-w-0">
+                <span class="material-symbols-outlined text-[18px] shrink-0">{{ item.icon }}</span>
+                <span class="font-body-sm font-semibold truncate">{{ item.label }}</span>
+              </span>
+              @if (activeTab() === item.key) {
+                <span class="w-2 h-2 rounded-full bg-primary shrink-0"></span>
+              } @else if (item.badge) {
+                <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-surface-container-high text-outline font-label-sm shrink-0">
+                  {{ item.badge }}
+                </span>
+              }
+            </button>
+          }
+        </nav>
+      </div>
+
+      <!-- Contexts Preview (from DB) -->
+      @if (authService.contexts().length > 0) {
+        <div class="flex flex-col gap-1 pt-2 border-t border-[#E4DCC8]/70">
+          <p class="px-2.5 text-[11px] font-label-sm uppercase tracking-wider text-outline font-bold">Ngữ cảnh</p>
+          <ul class="space-y-1">
+            @for (ctx of authService.contexts(); track ctx.id) {
+              <li class="flex items-center gap-2.5 px-3 py-1 rounded-xl font-body-sm text-on-surface-variant">
+                <span
+                  class="w-2.5 h-2.5 rounded-full shrink-0"
+                  [style.background-color]="ctx.color_hex"
+                ></span>
+                <span class="truncate">{{ ctx.name }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+
+    <!-- Bottom Lofi Study & Sign Out -->
+    <div class="flex flex-col gap-2.5">
+      <div class="p-3 rounded-xl bg-surface-container-lowest border border-[#E4DCC8] shadow-[0_2px_0_0_#E4DCC8] flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary text-[20px]">headphones</span>
+          <div class="flex flex-col">
+            <span class="font-label-sm text-on-surface font-bold">Lofi Study</span>
+            <span class="font-label-sm text-outline">25:00 Focus</span>
+          </div>
+        </div>
+        <span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span>
+      </div>
+
+      <button
+        type="button"
+        (click)="onSignOut()"
+        aria-label="Đăng xuất"
+        [disabled]="authService.isLoading()"
+        class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-error/25 bg-error-container/60 hover:bg-error-container text-on-error-container font-label-md transition-colors cursor-pointer disabled:opacity-60"
+      >
+        <span class="material-symbols-outlined text-[16px]">logout</span>
+        <span>Đăng xuất</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Desktop Top Header + Main Column -->
+  <div class="lg:pl-60">
+    <!-- Desktop Top Header (Stitch hômNay.html) -->
+    <header class="hidden lg:flex fixed top-0 left-60 right-0 h-16 bg-[#FFFDF7]/90 backdrop-blur-md border-b border-[#E4DCC8] z-40 px-6 items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-200 font-label-sm font-semibold">
+          <span>🎓</span>
+          <span aria-label="Không gian làm việc hiện tại">{{ authService.activeWorkspace()?.name ?? 'My Keep track' }}</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 w-80 px-4 py-1.5 rounded-full bg-surface-container-lowest border border-[#E4DCC8] focus-within:border-primary transition-colors">
+        <span class="material-symbols-outlined text-outline text-[18px]">search</span>
+        <input
+          type="text"
+          aria-label="Tìm kiếm ghi chú, môn học, flashcard"
+          placeholder="Tìm kiếm ghi chú, môn học, flashcard..."
+          [value]="globalSearch()"
+          (input)="onGlobalSearchInput($any($event.target).value)"
+          class="w-full bg-transparent border-0 outline-none font-body-sm text-on-surface placeholder:text-outline"
+        />
+      </div>
+
+      <div class="flex items-center gap-4">
+        <div
+          aria-label="Tóm tắt năng lượng ngày"
+          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed border border-secondary-fixed-dim font-label-sm font-bold"
+        >
+          <span>⚡</span>
+          <span>{{ headerCapacitySummary() }}</span>
+        </div>
+
+        <div class="flex items-center gap-2 pl-2 border-l border-outline-variant">
+          <div class="w-8 h-8 rounded-full bg-primary text-on-primary font-label-md flex items-center justify-center border-2 border-primary-fixed shrink-0">
+            {{ userInitial() }}
+          </div>
+          <div class="min-w-0">
+            <p class="font-label-md text-on-surface truncate" aria-label="Tên người dùng">
+              {{ displayUserName() }}
+            </p>
+            <p class="font-label-sm text-outline truncate">
+              {{ authService.userProfile()?.email ?? authService.currentUser()?.email ?? '' }}
+            </p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile Top Header (Stitch hômNay-mobile.html) -->
+    <header class="lg:hidden fixed top-0 w-full z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe">
+      <div class="h-16 px-gutter-compact flex items-center justify-between gap-space-sm">
+        <div class="flex flex-col min-w-0">
+          <span class="font-label-sm text-on-surface-variant truncate">
+            {{ authService.activeWorkspace()?.name ?? 'My Keep track' }}
+          </span>
+          <span class="font-headline-sm text-on-surface truncate">Keep track</span>
+        </div>
+
+        <div class="flex items-center gap-space-xs shrink-0">
+          <span class="font-label-sm text-on-surface-variant hidden sm:inline">{{ displayUserName() }}</span>
+          <button
+            type="button"
+            (click)="onSignOut()"
+            aria-label="Đăng xuất"
+            class="h-8 px-3 rounded-full bg-error-container text-on-error-container font-label-sm flex items-center gap-1 cursor-pointer"
+          >
+            <span class="material-symbols-outlined text-[15px]">logout</span>
+            <span>Đăng xuất</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Stage -->
+    <main class="w-full pt-16 bg-background min-h-screen px-gutter-compact lg:px-space-md py-space-md pb-24 lg:pb-12">
+      <div class="flex flex-col w-full max-w-[1440px] mx-auto gap-y-6">
+        <router-outlet />
+      </div>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation (Stitch hômNay-mobile.html) -->
+  <nav
+    aria-label="Điều hướng di động"
+    class="lg:hidden fixed bottom-0 w-full z-50 pb-safe bg-surface/90 backdrop-blur-xl shadow-[0_-1px_8px_rgba(0,0,0,0.04)] border-t border-outline-variant/30"
+  >
+    <div class="flex justify-around items-center h-20 px-gutter-compact">
+      @for (item of navItems; track item.key) {
+        <button
+          type="button"
+          (click)="selectTab(item.key)"
+          [attr.aria-current]="activeTab() === item.key ? 'page' : null"
+          [attr.aria-label]="item.label"
+          [class]="activeTab() === item.key
+            ? 'flex flex-col items-center justify-center gap-space-xs min-w-[44px] min-h-[44px] w-16 h-16 text-primary font-bold transition-all cursor-pointer'
+            : 'flex flex-col items-center justify-center gap-space-xs min-w-[44px] min-h-[44px] w-16 h-16 text-on-surface-variant hover:text-on-surface transition-all cursor-pointer'"
+        >
+          <span class="material-symbols-outlined">{{ item.icon }}</span>
+          <span class="font-label-sm truncate max-w-full">{{ item.label }}</span>
+        </button>
+      }
+    </div>
+  </nav>
+
+  <!-- GLOBAL QUICK ADD MODAL (Stitch nhậpNhanhTask.html SCR-M1) -->
+  @if (tasksService.quickAddOpen()) {
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="qa-modal-heading"
+      class="fixed inset-0 z-50 bg-[#F7FAF5]/60 backdrop-blur-[2px] flex items-center justify-center p-4"
+    >
+      <div
+        id="quick-add-modal"
+        class="w-full max-w-[560px] bg-surface-container-lowest rounded-[28px] p-6 shadow-xl flex flex-col gap-5 border border-[#E4DCC8] relative max-h-[92vh] overflow-y-auto"
+      >
+        <!-- Modal Top Header -->
+        <div class="flex items-center justify-between pb-2 border-b border-surface-container">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-full bg-primary-fixed flex items-center justify-center text-on-primary-fixed-variant shadow-sm text-sm">
+              🌱
+            </span>
+            <div class="flex items-center gap-2">
+              <h2 id="qa-modal-heading" class="font-headline-sm font-bold text-on-surface tracking-tight">
+                Nhập nhanh công việc
+              </h2>
+              <span class="px-2 py-0.5 rounded-full bg-surface-container-high text-outline font-label-sm border border-outline-variant/40">
+                Ctrl + K
+              </span>
+            </div>
+          </div>
+          <button
+            type="button"
+            (click)="closeQuickAddModal()"
+            aria-label="Đóng modal nhập nhanh"
+            class="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center text-outline hover:text-on-surface transition-colors cursor-pointer"
+          >
+            <span class="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
+
+        @if (tasksService.error()) {
+          <div role="alert" class="p-3 rounded-xl bg-error-container text-on-error-container font-label-sm">
+            {{ tasksService.error() }}
+          </div>
+        }
+
+        <form (submit)="submitGlobalQuickAdd($event)" class="flex flex-col gap-4" novalidate>
+          <!-- Main Input Field -->
+          <div class="flex flex-col gap-1.5">
+            <label for="qa-modal-title-input" class="font-label-sm uppercase tracking-wider text-outline">
+              Tên nhiệm vụ hoặc bài tập
+            </label>
+            <div class="flex items-center gap-2 px-4 py-3 rounded-2xl bg-surface-container-lowest border-2 border-primary/40 focus-within:border-primary shadow-sm transition-all">
+              <span class="material-symbols-outlined text-primary text-[20px]">edit_note</span>
+              <input
+                id="qa-modal-title-input"
+                type="text"
+                placeholder="Nhập nhanh tên công việc, ghi chú..."
+                [value]="qaTitle()"
+                (input)="qaTitle.set($any($event.target).value)"
+                class="w-full bg-transparent border-0 outline-none font-title-sm text-on-surface placeholder:text-outline font-semibold"
+              />
+            </div>
+          </div>
+
+          <!-- Quick Category / Bối Cảnh Badges (Stitch nhậpNhanhTask.html) -->
+          <div class="flex flex-col gap-2">
+            <span class="font-label-sm uppercase tracking-wider text-outline">Bối cảnh / Danh mục</span>
+            <div role="radiogroup" aria-label="Chọn bối cảnh công việc" class="flex items-center gap-2 flex-wrap">
+              @for (ctx of authService.contexts(); track ctx.id) {
+                <button
+                  type="button"
+                  role="radio"
+                  [attr.aria-checked]="qaContextId() === ctx.id"
+                  (click)="selectQaContext(ctx.id)"
+                  [class]="'flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-label-lg border transition-all cursor-pointer ' + contextPillStyle(ctx.name, qaContextId() === ctx.id)"
+                >
+                  @if (qaContextId() === ctx.id) {
+                    <span class="material-symbols-outlined text-[16px]">check</span>
+                  }
+                  <span>{{ ctx.name }}</span>
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- Metadata Quick Pickers Grid (2x2 Matrix) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+            <!-- Môn / Dự án Dropdown -->
+            <div class="flex flex-col gap-1">
+              <label for="qa-project" class="font-label-sm text-outline">Môn học / Nhóm</label>
+              <select
+                id="qa-project"
+                [value]="qaProjectId()"
+                (change)="qaProjectId.set($any($event.target).value)"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-[#E4DCC8] hover:border-primary font-body-sm text-on-surface font-semibold focus:outline-none"
+              >
+                @for (proj of qaFilteredProjects(); track proj.id) {
+                  <option [value]="proj.id">{{ proj.name }}</option>
+                }
+              </select>
+            </div>
+
+            <!-- Dự kiến làm (Do-Date) -->
+            <div class="flex flex-col gap-1">
+              <label for="qa-dodate" class="font-label-sm text-outline">Ngày dự kiến làm (Do-Date)</label>
+              <input
+                id="qa-dodate"
+                type="date"
+                [value]="qaDoDate()"
+                (change)="qaDoDate.set($any($event.target).value)"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-[#E4DCC8] hover:border-primary font-body-sm text-on-surface font-semibold focus:outline-none"
+              />
+            </div>
+
+            <!-- Phân loại Deadline (Segmented Toggle Soft | Hard) -->
+            <div class="flex flex-col gap-1.5">
+              <span class="font-label-sm text-outline">Hạn nộp (Deadline)</span>
+              <div class="flex items-center p-1 rounded-xl bg-surface-container border border-[#E4DCC8]">
+                <button
+                  type="button"
+                  (click)="qaDeadlineMode.set('soft')"
+                  [class]="qaDeadlineMode() === 'soft'
+                    ? 'flex-1 py-1.5 px-2 rounded-lg bg-surface-container-lowest text-primary font-label-md font-bold shadow-sm border border-primary/30 cursor-pointer'
+                    : 'flex-1 py-1.5 px-2 rounded-lg text-center font-label-md text-on-surface-variant hover:text-on-surface cursor-pointer'"
+                >
+                  Hạn mềm (Soft)
+                </button>
+                <button
+                  type="button"
+                  (click)="qaDeadlineMode.set('hard')"
+                  [class]="qaDeadlineMode() === 'hard'
+                    ? 'flex-1 py-1.5 px-2 rounded-lg bg-surface-container-lowest text-secondary font-label-md font-bold shadow-sm border border-secondary-fixed-dim cursor-pointer'
+                    : 'flex-1 py-1.5 px-2 rounded-lg text-center font-label-md text-on-surface-variant hover:text-on-surface cursor-pointer'"
+                >
+                  Hạn cứng (Hard)
+                </button>
+              </div>
+              @if (qaDeadlineMode() === 'soft') {
+                <input
+                  id="qa-soft-deadline"
+                  type="date"
+                  aria-label="Ngày hạn mềm"
+                  [value]="qaSoftDeadline()"
+                  (change)="qaSoftDeadline.set($any($event.target).value)"
+                  class="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-[#E4DCC8] font-body-sm text-on-surface"
+                />
+              } @else {
+                <input
+                  id="qa-hard-deadline"
+                  type="date"
+                  aria-label="Ngày hạn cứng"
+                  [value]="qaHardDeadline()"
+                  (change)="qaHardDeadline.set($any($event.target).value)"
+                  class="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-[#E4DCC8] font-body-sm text-on-surface"
+                />
+              }
+            </div>
+
+            <!-- Ước tính năng lượng (Est. Time) + Priority -->
+            <div class="flex flex-col gap-1.5">
+              <label for="qa-est-hours" class="font-label-sm text-outline">Thời gian &amp; Năng lượng (giờ)</label>
+              <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface-container-low border border-[#E4DCC8] focus-within:border-primary">
+                <span class="material-symbols-outlined text-amber-600 text-[18px]">bolt</span>
+                <input
+                  id="qa-est-hours"
+                  type="text"
+                  inputmode="decimal"
+                  placeholder="1.5"
+                  [value]="qaEstHours()"
+                  (input)="qaEstHours.set($any($event.target).value)"
+                  class="w-full bg-transparent border-0 outline-none font-body-sm text-on-surface font-semibold"
+                />
+              </div>
+              <select
+                aria-label="Độ ưu tiên"
+                [value]="qaPriority()"
+                (change)="qaPriority.set($any($event.target).value)"
+                class="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-[#E4DCC8] font-label-md text-on-surface"
+              >
+                <option value="low">Ưu tiên: Thấp</option>
+                <option value="medium">Ưu tiên: Trung bình</option>
+                <option value="high">Ưu tiên: Cao</option>
+              </select>
+            </div>
+          </div>
+
+          @if (qaSoftDeadlineWarning(); as warn) {
+            <p role="status" class="p-2.5 rounded-xl bg-[#FFFBEB] border border-amber-300 text-amber-900 font-label-sm">
+              ⚠️ {{ warn }}
+            </p>
+          }
+
+          <!-- Bottom Action Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-3 mt-1 border-t border-surface-container">
+            <label class="flex items-center gap-2 cursor-pointer select-none whitespace-nowrap">
+              <span class="relative inline-flex items-center cursor-pointer flex-shrink-0">
+                <input
+                  type="checkbox"
+                  [checked]="qaScheduleToday()"
+                  (change)="qaScheduleToday.set($any($event.target).checked)"
+                  class="sr-only peer"
+                />
+                <span class="w-9 h-5 bg-surface-container rounded-full peer peer-checked:bg-primary transition-colors border border-outline-variant/60"></span>
+                <span class="absolute left-0.5 top-0.5 bg-white w-4 h-4 rounded-full transition-transform peer-checked:translate-x-4 shadow-sm"></span>
+              </span>
+              <span class="font-body-sm text-on-surface-variant font-medium">Lên lịch Hôm nay</span>
+            </label>
+
+            <div class="flex items-center gap-3 flex-shrink-0">
+              <button
+                type="button"
+                (click)="closeQuickAddModal()"
+                class="px-4 py-2 rounded-full bg-surface-container-low text-on-surface font-label-lg border border-[#E4DCC8] hover:bg-surface-container active:translate-y-[1px] transition-all whitespace-nowrap cursor-pointer"
+              >
+                Hủy (Esc)
+              </button>
+              <button
+                type="submit"
+                [disabled]="tasksService.isSaving()"
+                class="flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-primary text-on-primary font-title-sm border-b-[3px] border-[#094826] hover:bg-primary-container active:translate-y-[2px] active:border-b-0 shadow-sm transition-all whitespace-nowrap cursor-pointer disabled:opacity-60"
+              >
+                <span class="material-symbols-outlined text-[18px]">check_circle</span>
+                <span>Lưu nhanh (Enter ↵)</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

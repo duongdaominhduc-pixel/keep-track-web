@@ -1,0 +1,533 @@
+<!-- TOP FEATURED BANNER CARD: Cozy FSRS Queue (Stitch đọcSách.html) -->
+<section class="relative overflow-hidden rounded-[20px] bg-primary-fixed/25 p-space-md lg:p-space-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-sm">
+  <div class="absolute -right-12 -top-12 w-64 h-64 rounded-full bg-primary-fixed/40 blur-3xl pointer-events-none"></div>
+  <div class="flex items-start gap-4 relative z-10 max-w-2xl">
+    <div class="w-14 h-14 rounded-2xl bg-surface-container-lowest flex items-center justify-center text-primary shadow-sm flex-shrink-0">
+      <span class="material-symbols-outlined text-3xl" style="font-variation-settings: 'FILL' 1;">auto_stories</span>
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="px-2.5 py-0.5 rounded-full bg-primary text-on-primary font-label-sm">FSRS v4.5</span>
+        <span class="font-label-sm text-primary font-bold uppercase tracking-wider">
+          Hôm nay · {{ readingService.dueCards().length }} thẻ đến hạn
+        </span>
+      </div>
+      <h1 class="font-headline-md text-on-surface font-semibold tracking-tight">
+        Hàng đợi Ôn tập FSRS hôm nay: {{ readingService.dueCards().length }} chương đến hạn
+      </h1>
+      <p class="font-body-sm text-on-surface-variant leading-relaxed">
+        Kết hợp lộ trình 3 lớp (Đọc → Recall → Thực hành) cùng bộ đếm Focus để ghi nhận giờ học thực tế.
+      </p>
+    </div>
+  </div>
+
+  <!-- Right Actions -->
+  <div class="flex items-center gap-3 w-full md:w-auto relative z-10 flex-wrap sm:flex-nowrap flex-shrink-0">
+    <button
+      type="button"
+      (click)="openRetroModal()"
+      [disabled]="!readingService.selectedBook()"
+      class="w-full sm:w-auto px-5 py-2.5 rounded-full bg-surface-container-lowest text-on-surface font-title-sm shadow-sm hover:bg-surface-container-low active:translate-y-0.5 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+    >
+      <span class="material-symbols-outlined text-xl text-secondary">history_edu</span>
+      <span>Nhật ký Rút kinh nghiệm</span>
+    </button>
+    <button
+      type="button"
+      (click)="openBookModal()"
+      class="w-full sm:w-auto px-6 py-2.5 rounded-full bg-primary text-on-primary font-title-sm shadow-md hover:bg-primary-container active:translate-y-0.5 transition-all flex items-center justify-center gap-2 cursor-pointer"
+    >
+      <span class="material-symbols-outlined text-xl">library_add</span>
+      <span>Thêm đầu sách</span>
+    </button>
+  </div>
+</section>
+
+<!-- Error Alert -->
+@if (readingService.error() && !isBookModalOpen() && !isChapterModalOpen() && !isRetroModalOpen()) {
+  <div role="alert" class="p-4 rounded-2xl bg-error-container border border-error/25 text-on-error-container font-body-sm font-semibold flex items-center justify-between gap-3">
+    <span>{{ readingService.error() }}</span>
+    <button type="button" (click)="readingService.clearError()" aria-label="Đóng thông báo lỗi" class="p-1 rounded-full cursor-pointer">
+      <span class="material-symbols-outlined text-[18px]">close</span>
+    </button>
+  </div>
+}
+
+<!-- MAIN 2-COLUMN LAYOUT (Stitch đọcSách.html: 7 cols left + 5 cols right) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+  <!-- LEFT COLUMN: Book Roadmap & 3-Layer Mastery -->
+  <div class="lg:col-span-7 flex flex-col gap-y-6">
+    @if (readingService.selectedBook(); as book) {
+      <!-- Active Book Profile Card -->
+      <div class="rounded-2xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col gap-4 border border-[#E4DCC8]/60">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-20 rounded-xl bg-secondary-fixed flex flex-col justify-between p-2 flex-shrink-0 shadow-inner">
+              <div class="w-full h-1 bg-secondary rounded-full opacity-60"></div>
+              <span class="material-symbols-outlined text-secondary text-2xl">menu_book</span>
+              <span class="font-label-sm text-[9px] text-on-secondary-fixed leading-tight font-bold uppercase truncate">
+                Book
+              </span>
+            </div>
+            <div class="flex flex-col">
+              <div class="flex items-center gap-2 mb-1 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm font-bold flex items-center gap-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                  Đang học tích cực
+                </span>
+              </div>
+              <h2 class="font-title-md text-on-surface">{{ book.name }}</h2>
+              <p class="font-body-sm text-on-surface-variant">
+                {{ readingService.chapters().length }} chương · {{ readingService.completedChaptersCount() }} đã hoàn thành
+              </p>
+            </div>
+          </div>
+
+          @if (readingService.books().length > 1) {
+            <div>
+              <label for="book-switcher" class="sr-only">Chọn đầu sách</label>
+              <select
+                id="book-switcher"
+                [value]="book.id"
+                (change)="onSelectBook($any($event.target).value)"
+                aria-label="Chọn đầu sách"
+                class="px-3.5 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant font-label-md border border-[#E4DCC8] cursor-pointer"
+              >
+                @for (b of readingService.books(); track b.id) {
+                  <option [value]="b.id">{{ b.name }}</option>
+                }
+              </select>
+            </div>
+          }
+        </div>
+
+        <!-- Progress Overview Bar -->
+        <div class="flex flex-col gap-1.5 pt-2">
+          <div class="flex justify-between items-center font-label-sm">
+            <span class="text-on-surface-variant font-medium">
+              Tiến độ tổng thể:
+              <strong class="text-on-surface">{{ readingService.completedChaptersCount() }} / {{ readingService.chapters().length }} chương</strong>
+            </span>
+            <span class="text-primary font-bold">{{ readingService.bookProgressPct() }}% hoàn thành</span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-surface-container-low overflow-hidden p-0.5">
+            <div class="h-full rounded-full bg-primary transition-all duration-500" [style.width.%]="readingService.bookProgressPct()"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section Title & Add Chapter -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex flex-col">
+          <h3 class="font-headline-sm text-on-surface font-semibold">Lộ trình chương &amp; Mẫu học 3 lớp</h3>
+          <p class="font-body-sm text-on-surface-variant">L1: Đọc • L2: Recall • L3: Bài tập/Dự án code</p>
+        </div>
+        <button
+          type="button"
+          (click)="openChapterModal()"
+          class="px-4 py-2 rounded-full bg-primary text-on-primary font-label-lg shadow-sm hover:bg-primary-container active:translate-y-0.5 transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          <span class="material-symbols-outlined text-[18px]">add</span>
+          <span>Thêm chương</span>
+        </button>
+      </div>
+
+      <!-- Chapters List -->
+      @if (readingService.chapters().length === 0) {
+        <div class="rounded-2xl bg-surface-container-lowest p-8 text-center border border-dashed border-outline-variant space-y-2">
+          <p class="font-title-sm text-on-surface">Chưa có chương nào trong đầu sách này</p>
+          <p class="font-body-sm text-outline">Nhấn "Thêm chương" để bắt đầu lộ trình 3 lớp L1/L2/L3.</p>
+        </div>
+      } @else {
+        <div class="flex flex-col gap-3">
+          @for (chapter of readingService.chapters(); track chapter.id) {
+            <div class="rounded-2xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col gap-3 relative overflow-hidden border border-[#E4DCC8]/60">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-start gap-3 min-w-0">
+                  <button
+                    type="button"
+                    (click)="toggleChapterDone(chapter)"
+                    [attr.aria-label]="chapter.status === 'done' ? 'Bỏ hoàn thành ' + chapter.title : 'Đánh dấu hoàn thành ' + chapter.title"
+                    [class]="chapter.status === 'done'
+                      ? 'mt-0.5 w-6 h-6 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0 cursor-pointer'
+                      : 'mt-0.5 w-6 h-6 rounded-md bg-surface-container-low border border-outline-variant text-transparent flex items-center justify-center shrink-0 cursor-pointer'"
+                  >
+                    @if (chapter.status === 'done') {
+                      <span class="material-symbols-outlined text-[16px]">check</span>
+                    }
+                  </button>
+
+                  <div class="min-w-0">
+                    <h4 [class]="chapter.status === 'done' ? 'font-title-sm text-on-surface-variant line-through' : 'font-title-sm text-on-surface font-bold'">
+                      {{ chapter.title }}
+                    </h4>
+                    <div class="flex flex-wrap items-center gap-2 mt-1">
+                      <span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm font-bold">
+                        {{ layerLabel(chapter.study_layer) }}
+                      </span>
+                      <span class="font-label-sm text-outline">
+                        Thực tế: <strong class="text-primary">{{ chapter.actual_hours }}h</strong> / Dự kiến: {{ chapter.est_hours }}h
+                      </span>
+                      @if (chapter.fsrs_card) {
+                        <span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm font-bold">
+                          FSRS: {{ chapter.fsrs_card.state }} ({{ chapter.fsrs_card.reps }} reps)
+                        </span>
+                      }
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+                  <select
+                    [value]="chapter.study_layer"
+                    (change)="changeChapterLayer(chapter, $any($event.target).value)"
+                    [attr.aria-label]="'Chọn lớp học cho ' + chapter.title"
+                    class="px-2.5 py-1.5 rounded-full bg-surface-container-low border border-[#E4DCC8] font-label-sm cursor-pointer"
+                  >
+                    <option [value]="1">L1: Đọc</option>
+                    <option [value]="2">L2: Recall</option>
+                    <option [value]="3">L3: Thực hành</option>
+                  </select>
+
+                  @if (!chapter.fsrs_card) {
+                    <button
+                      type="button"
+                      (click)="onCreateFsrsCard(chapter.id)"
+                      [attr.aria-label]="'Tạo thẻ FSRS cho ' + chapter.title"
+                      class="px-3 py-1.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm font-bold hover:brightness-95 cursor-pointer"
+                    >
+                      + Thẻ FSRS
+                    </button>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    } @else {
+      <div class="rounded-2xl bg-surface-container-lowest p-8 text-center border border-dashed border-[#E4DCC8] space-y-3">
+        <p class="font-headline-sm text-on-surface">Tủ sách của bạn đang trống</p>
+        <p class="font-body-sm text-outline">Hãy thêm đầu sách đầu tiên để theo dõi lộ trình 3 lớp và ôn tập FSRS.</p>
+        <button
+          type="button"
+          (click)="openBookModal()"
+          class="px-5 py-2.5 rounded-full bg-primary text-on-primary font-title-sm cursor-pointer"
+        >
+          + Thêm đầu sách mới
+        </button>
+      </div>
+    }
+  </div>
+
+  <!-- RIGHT COLUMN: FSRS Review Card + Focus Timer (Stitch đọcSách.html) -->
+  <div class="lg:col-span-5 flex flex-col gap-y-5 lg:sticky lg:top-20">
+    <!-- SCR-09 FSRS Flashcard Review Panel -->
+    <section aria-label="Bảng ôn tập FSRS" class="rounded-[20px] bg-surface-container-lowest p-space-md shadow-md flex flex-col gap-4 border border-[#E4DCC8]/60">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <span class="px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm font-bold flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[14px]">preview</span>
+          Thẻ Ôn tập FSRS
+        </span>
+        <span class="px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm font-semibold">
+          {{ readingService.dueCards().length }} thẻ đến hạn
+        </span>
+      </div>
+
+      @if (activeDueCard(); as card) {
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-surface-container-low text-on-surface-variant font-label-sm">
+          <span>Độ bền nhớ: <strong class="text-on-surface">{{ card.stability }} ngày</strong></span>
+          <span>Độ khó: <strong class="text-primary">{{ card.difficulty }}/10</strong> · Lượt: {{ card.reps }}</span>
+        </div>
+
+        <div class="rounded-2xl bg-surface-container-low/60 p-5 flex flex-col gap-2">
+          <span class="font-label-sm text-outline uppercase tracking-wider font-bold">
+            {{ card.project_name || 'Đọc sách & FSRS' }}
+          </span>
+          <h3 class="font-headline-sm text-on-surface font-semibold leading-relaxed">
+            {{ card.task_title }}
+          </h3>
+        </div>
+
+        <!-- 4 FSRS Response Rating Buttons -->
+        <div class="flex flex-col gap-2 pt-1">
+          <div class="flex items-center justify-between px-1">
+            <span class="font-label-sm text-outline font-bold">Mức độ tự nhớ:</span>
+            <span class="font-label-sm text-outline">Trạng thái: {{ card.state }}</span>
+          </div>
+          <div class="grid grid-cols-4 gap-2">
+            <button
+              type="button"
+              (click)="onRateFsrs('again')"
+              [disabled]="readingService.isSaving()"
+              class="flex flex-col items-center py-2.5 px-1.5 rounded-xl bg-error-container text-on-error-container hover:opacity-90 cursor-pointer disabled:opacity-50"
+            >
+              <span class="font-title-sm font-bold">Quên</span>
+              <span class="font-label-sm opacity-80">10 phút</span>
+            </button>
+            <button
+              type="button"
+              (click)="onRateFsrs('hard')"
+              [disabled]="readingService.isSaving()"
+              class="flex flex-col items-center py-2.5 px-1.5 rounded-xl bg-tertiary-fixed text-on-tertiary-fixed hover:opacity-90 cursor-pointer disabled:opacity-50"
+            >
+              <span class="font-title-sm font-bold">Khó</span>
+              <span class="font-label-sm opacity-80">1 ngày</span>
+            </button>
+            <button
+              type="button"
+              (click)="onRateFsrs('good')"
+              [disabled]="readingService.isSaving()"
+              class="flex flex-col items-center py-2.5 px-1.5 rounded-xl bg-primary-fixed text-on-primary-fixed-variant shadow-sm hover:opacity-95 cursor-pointer disabled:opacity-50"
+            >
+              <span class="font-title-sm font-bold text-primary">Tốt</span>
+              <span class="font-label-sm opacity-90">Giãn cách</span>
+            </button>
+            <button
+              type="button"
+              (click)="onRateFsrs('easy')"
+              [disabled]="readingService.isSaving()"
+              class="flex flex-col items-center py-2.5 px-1.5 rounded-xl bg-surface-container-high text-on-surface hover:opacity-90 cursor-pointer disabled:opacity-50"
+            >
+              <span class="font-title-sm font-bold">Dễ</span>
+              <span class="font-label-sm opacity-80">Dài hạn</span>
+            </button>
+          </div>
+        </div>
+      } @else {
+        <div class="p-6 rounded-2xl bg-surface-container-low text-center space-y-1">
+          <p class="font-title-sm text-primary">Không có thẻ FSRS nào đến hạn lúc này</p>
+          <p class="font-body-sm text-outline">Hãy bấm "+ Thẻ FSRS" ở một chương sách bên trái để tạo thẻ mới.</p>
+        </div>
+      }
+    </section>
+
+    <!-- Focus Session Timer Card (focus_sessions) -->
+    <section aria-label="Bộ đếm phiên tập trung" class="rounded-[20px] bg-surface-container-lowest p-space-md shadow-sm flex flex-col gap-4 border border-[#E4DCC8]/60">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary text-[20px]">timer</span>
+          <h3 class="font-title-md text-on-surface font-bold">Phiên tập trung (Focus)</h3>
+        </div>
+        <div class="flex items-center gap-1 p-1 rounded-full bg-surface-container">
+          <button
+            type="button"
+            (click)="setFocusMode('pomodoro')"
+            [class]="focusMode() === 'pomodoro'
+              ? 'px-2.5 py-1 rounded-full bg-primary text-on-primary font-label-sm cursor-pointer'
+              : 'px-2.5 py-1 rounded-full text-outline font-label-sm cursor-pointer'"
+          >
+            Pomodoro
+          </button>
+          <button
+            type="button"
+            (click)="setFocusMode('stopwatch')"
+            [class]="focusMode() === 'stopwatch'
+              ? 'px-2.5 py-1 rounded-full bg-primary text-on-primary font-label-sm cursor-pointer'
+              : 'px-2.5 py-1 rounded-full text-outline font-label-sm cursor-pointer'"
+          >
+            Stopwatch
+          </button>
+        </div>
+      </div>
+
+      <div class="text-center py-2">
+        <p class="font-headline-xl text-primary tracking-tight">{{ formattedTimer() }}</p>
+        @if (selectedFocusTask(); as task) {
+          <p class="font-body-sm text-outline mt-1 truncate">Đang gắn: {{ task.title }}</p>
+        }
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="focus-chapter" class="block font-label-sm text-outline mb-1">Chương học</label>
+          <select
+            id="focus-chapter"
+            [value]="focusTaskId() || selectedFocusTask()?.id || ''"
+            (change)="focusTaskId.set($any($event.target).value)"
+            class="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-[#E4DCC8] font-body-sm"
+          >
+            @for (ch of readingService.chapters(); track ch.id) {
+              <option [value]="ch.id">{{ ch.title }}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label for="focus-minutes" class="block font-label-sm text-outline mb-1">Số phút ghi nhận</label>
+          <input
+            id="focus-minutes"
+            type="number"
+            min="1"
+            max="240"
+            [value]="focusDurationMinutes()"
+            (input)="focusDurationMinutes.set(+$any($event.target).value)"
+            class="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-[#E4DCC8] font-body-sm"
+          />
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          (click)="toggleFocusTimer()"
+          class="flex-1 py-2.5 px-4 rounded-full bg-surface-container text-on-surface font-title-sm hover:bg-surface-container-high cursor-pointer"
+        >
+          {{ focusRunning() ? 'Tạm dừng' : 'Chạy đồng hồ' }}
+        </button>
+        <button
+          type="button"
+          (click)="onCompleteFocusSession()"
+          [disabled]="!selectedFocusTask() || readingService.isSaving()"
+          class="flex-1 py-2.5 px-4 rounded-full bg-[#4E9F68] text-white font-title-sm border-b-[3px] border-[#3B7E51] hover:bg-primary-container cursor-pointer disabled:opacity-50"
+        >
+          Lưu phiên Focus
+        </button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- MODAL THÊM ĐẦU SÁCH -->
+@if (isBookModalOpen()) {
+  <div role="dialog" aria-modal="true" aria-labelledby="book-modal-title" class="fixed inset-0 z-50 bg-[#F7FAF5]/70 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-surface-container-lowest rounded-[28px] border border-[#E4DCC8] p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between pb-2 border-b border-surface-container">
+        <h2 id="book-modal-title" class="font-headline-sm font-bold text-on-surface">Thêm đầu sách mới</h2>
+        <button type="button" (click)="closeBookModal()" aria-label="Đóng hộp thoại thêm sách" class="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center text-outline cursor-pointer">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+      @if (readingService.error()) {
+        <div role="alert" class="p-3 rounded-xl bg-error-container text-on-error-container font-label-sm">{{ readingService.error() }}</div>
+      }
+      <form (submit)="submitCreateBook($event)" class="space-y-3" novalidate>
+        <div>
+          <label for="new-book-name" class="block font-label-sm text-outline mb-1">Tên đầu sách</label>
+          <input
+            id="new-book-name"
+            type="text"
+            placeholder="Ví dụ: Clean Code"
+            [value]="newBookName()"
+            (input)="newBookName.set($any($event.target).value)"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-[#E4DCC8] font-body-sm"
+          />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" (click)="closeBookModal()" class="px-4 py-2 rounded-full border border-[#E4DCC8] font-label-md cursor-pointer">Hủy</button>
+          <button type="submit" [disabled]="readingService.isSaving()" class="px-5 py-2 rounded-full bg-primary text-on-primary font-title-sm cursor-pointer">Tạo sách</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<!-- MODAL THÊM CHƯƠNG SÁCH -->
+@if (isChapterModalOpen()) {
+  <div role="dialog" aria-modal="true" aria-labelledby="chapter-modal-title" class="fixed inset-0 z-50 bg-[#F7FAF5]/70 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-surface-container-lowest rounded-[28px] border border-[#E4DCC8] p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between pb-2 border-b border-surface-container">
+        <h2 id="chapter-modal-title" class="font-headline-sm font-bold text-on-surface">Thêm chương sách mới</h2>
+        <button type="button" (click)="closeChapterModal()" aria-label="Đóng hộp thoại thêm chương" class="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center text-outline cursor-pointer">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+      @if (readingService.error()) {
+        <div role="alert" class="p-3 rounded-xl bg-error-container text-on-error-container font-label-sm">{{ readingService.error() }}</div>
+      }
+      <form (submit)="submitAddChapter($event)" class="space-y-3" novalidate>
+        <div>
+          <label for="new-chapter-title" class="block font-label-sm text-outline mb-1">Tên chương</label>
+          <input
+            id="new-chapter-title"
+            type="text"
+            placeholder="Ví dụ: Chương 1: Meaningful Names"
+            [value]="newChapterTitle()"
+            (input)="newChapterTitle.set($any($event.target).value)"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-[#E4DCC8] font-body-sm"
+          />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="new-chapter-layer" class="block font-label-sm text-outline mb-1">Lớp học (Layer)</label>
+            <select
+              id="new-chapter-layer"
+              [value]="newChapterLayer()"
+              (change)="newChapterLayer.set(+$any($event.target).value === 2 ? 2 : +$any($event.target).value === 3 ? 3 : 1)"
+              class="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-[#E4DCC8] font-body-sm"
+            >
+              <option [value]="1">L1: Đọc</option>
+              <option [value]="2">L2: Recall</option>
+              <option [value]="3">L3: Thực hành</option>
+            </select>
+          </div>
+          <div>
+            <label for="new-chapter-hours" class="block font-label-sm text-outline mb-1">Dự kiến (giờ)</label>
+            <input
+              id="new-chapter-hours"
+              type="number"
+              min="0"
+              step="0.5"
+              [value]="newChapterHours()"
+              (input)="newChapterHours.set(+$any($event.target).value)"
+              class="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-[#E4DCC8] font-body-sm"
+            />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" (click)="closeChapterModal()" class="px-4 py-2 rounded-full border border-[#E4DCC8] font-label-md cursor-pointer">Hủy</button>
+          <button type="submit" [disabled]="readingService.isSaving()" class="px-5 py-2 rounded-full bg-primary text-on-primary font-title-sm cursor-pointer">Lưu chương</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<!-- MODAL NHẬT KÝ RÚT KINH NGHIỆM (RETROSPECTIVE) -->
+@if (isRetroModalOpen()) {
+  <div role="dialog" aria-modal="true" aria-labelledby="retro-modal-title" class="fixed inset-0 z-50 bg-[#F7FAF5]/70 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-surface-container-lowest rounded-[28px] border border-[#E4DCC8] p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-2 border-b border-surface-container">
+        <h2 id="retro-modal-title" class="font-headline-sm font-bold text-on-surface">Nhật ký Rút kinh nghiệm</h2>
+        <button type="button" (click)="closeRetroModal()" aria-label="Đóng nhật ký rút kinh nghiệm" class="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center text-outline cursor-pointer">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+      @if (readingService.error()) {
+        <div role="alert" class="p-3 rounded-xl bg-error-container text-on-error-container font-label-sm">{{ readingService.error() }}</div>
+      }
+      <form (submit)="submitRetrospective($event)" class="space-y-3" novalidate>
+        <div>
+          <label for="retro-well" class="block font-label-sm text-outline mb-1">Điều làm tốt</label>
+          <input id="retro-well" type="text" [value]="retroWentWell()" (input)="retroWentWell.set($any($event.target).value)" class="w-full px-3.5 py-2 rounded-xl bg-surface-container-low border border-[#E4DCC8] font-body-sm" />
+        </div>
+        <div>
+          <label for="retro-improve" class="block font-label-sm text-outline mb-1">Cần cải thiện</label>
+          <input id="retro-improve" type="text" [value]="retroToImprove()" (input)="retroToImprove.set($any($event.target).value)" class="w-full px-3.5 py-2 rounded-xl bg-surface-container-low border border-[#E4DCC8] font-body-sm" />
+        </div>
+        <div>
+          <label for="retro-next" class="block font-label-sm text-outline mb-1">Hành động tiếp theo</label>
+          <input id="retro-next" type="text" [value]="retroNextAction()" (input)="retroNextAction.set($any($event.target).value)" class="w-full px-3.5 py-2 rounded-xl bg-surface-container-low border border-[#E4DCC8] font-body-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" (click)="closeRetroModal()" class="px-4 py-2 rounded-full border border-[#E4DCC8] font-label-md cursor-pointer">Đóng</button>
+          <button type="submit" [disabled]="readingService.isSaving()" class="px-5 py-2 rounded-full bg-primary text-on-primary font-title-sm cursor-pointer">Lưu ghi chú</button>
+        </div>
+      </form>
+
+      @if (readingService.retroNotes().length > 0) {
+        <div class="pt-3 border-t border-surface-container space-y-2">
+          <p class="font-label-sm uppercase text-outline font-bold">Các ghi chú đã lưu ({{ readingService.retroNotes().length }})</p>
+          <ul class="space-y-2">
+            @for (note of readingService.retroNotes(); track note.id) {
+              <li class="p-3 rounded-xl bg-surface-container-low font-body-sm space-y-1">
+                @if (note.went_well) { <p><strong>Làm tốt:</strong> {{ note.went_well }}</p> }
+                @if (note.to_improve) { <p><strong>Cải thiện:</strong> {{ note.to_improve }}</p> }
+                @if (note.next_action) { <p><strong>Tiếp theo:</strong> {{ note.next_action }}</p> }
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+  </div>
+}

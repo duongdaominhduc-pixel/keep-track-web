@@ -1,0 +1,372 @@
+<div class="min-h-screen bg-[#FFFDF7] flex flex-col justify-between selection:bg-brand-100 selection:text-brand-700 relative overflow-x-hidden font-sans">
+  <!-- Subtle background ambient floral/organic blobs -->
+  <div class="absolute -top-24 -left-24 w-96 h-96 bg-[#E6F4EA]/60 rounded-full blur-3xl pointer-events-none -z-10"></div>
+  <div class="absolute -bottom-24 -right-24 w-96 h-96 bg-[#FEF9E7] rounded-full blur-3xl pointer-events-none -z-10"></div>
+  <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[600px] bg-[#FAF6EE]/50 rounded-full blur-2xl pointer-events-none -z-10"></div>
+
+  <!-- Header Nav (Simplified Cozy Auth Header) -->
+  <header class="w-full max-w-7xl mx-auto px-6 py-6 flex items-center justify-between">
+    <a routerLink="/auth" class="flex items-center gap-2.5 group" aria-label="Trang chủ Keep track">
+      <div class="w-10 h-10 rounded-2xl bg-brand-50 border border-brand-200 flex items-center justify-center text-brand-600 shadow-sm group-hover:scale-105 transition-transform duration-200">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 fill-current text-brand-500" viewBox="0 0 24 24">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10c1.85 0 3.58-.5 5.07-1.38-.45-.78-.71-1.68-.71-2.64 0-2.45 1.66-4.51 3.93-5.11C21.36 8.5 17.13 2 12 2zm1.2 14.8c-.8.8-2.08.8-2.88 0l-3.32-3.32c-.8-.8-.8-2.08 0-2.88.8-.8 2.08-.8 2.88 0l1.88 1.88 4.76-4.76c.8-.8 2.08-.8 2.88 0 .8.8.8 2.08 0 2.88l-6.2 6.2z"></path>
+        </svg>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="font-serif text-2xl font-bold tracking-tight text-gray-900">Keep track</span>
+        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-brand-100/70 text-brand-700 border border-brand-200">🌱 Sinh viên</span>
+      </div>
+    </a>
+
+    <div class="flex items-center gap-3">
+      @if (mode() === 'login') {
+        <span class="text-xs text-gray-500 hidden sm:inline">Chưa có tài khoản?</span>
+        <button
+          type="button"
+          (click)="switchMode('register')"
+          class="px-4 py-2 text-xs font-semibold rounded-full border border-cream-300 bg-white hover:bg-cream-100 text-gray-700 hover:text-gray-900 transition-all shadow-sm whitespace-nowrap cursor-pointer"
+        >
+          Tạo tài khoản mới
+        </button>
+      } @else {
+        <span class="text-xs text-gray-500 hidden sm:inline">Đã có tài khoản?</span>
+        <button
+          type="button"
+          (click)="switchMode('login')"
+          class="px-4 py-2 text-xs font-semibold rounded-full border border-cream-300 bg-white hover:bg-cream-100 text-gray-700 hover:text-gray-900 transition-all shadow-sm whitespace-nowrap cursor-pointer"
+        >
+          Đăng nhập ngay
+        </button>
+      }
+    </div>
+  </header>
+
+  <!-- Main Centered Auth Container -->
+  <main class="flex-1 flex items-center justify-center px-4 py-4 sm:py-8">
+    <div class="w-full max-w-5xl bg-white rounded-[32px] border-[1.5px] border-cream-300 shadow-card overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[640px]">
+      <!-- Left Panel: Warm Mint & Butter Yellow Study Corner Card -->
+      <section class="lg:col-span-6 bg-gradient-to-br from-[#E6F4EA] via-[#F4F9F1] to-[#FEF9E7] p-8 sm:p-10 lg:p-12 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-cream-300/80 relative overflow-hidden">
+        <div class="flex items-center justify-between mb-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/80 backdrop-blur-sm border border-[#4e9f68]/20 text-xs font-semibold text-[#2d6a40] shadow-xs">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            Không gian học tập ấm cúng • Cozy Summer
+          </div>
+          <span class="text-xs font-medium text-emerald-800/60 bg-white/60 px-2.5 py-1 rounded-full border border-[#E4DCC8]/60">v2.4 LTS</span>
+        </div>
+
+        <!-- Cozy Flat 2D Illustration: Study Desk -->
+        <div class="my-4 flex items-center justify-center">
+          <div class="w-full max-w-[380px] relative">
+            <svg viewBox="0 0 400 240" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto drop-shadow-sm select-none" aria-hidden="true">
+              <rect x="30" y="180" width="340" height="14" rx="7" fill="#E8DEC8"></rect>
+              <rect x="34" y="182" width="332" height="10" rx="5" fill="#FAF4E6"></rect>
+              <circle cx="200" cy="90" r="85" fill="#FFFDF0" fill-opacity="0.8"></circle>
+              <path d="M140 10L260 10L290 180L110 180Z" fill="url(#sunlightGradient)" fill-opacity="0.25"></path>
+              <path d="M68 180L62 145H98L92 180H68Z" fill="#F4A261"></path>
+              <rect x="58" y="142" width="44" height="6" rx="3" fill="#E76F51"></rect>
+              <path d="M80 142C68 128 52 130 52 115C68 115 80 128 80 142Z" fill="#4E9F68"></path>
+              <path d="M80 142C92 125 108 126 108 112C92 112 80 125 80 142Z" fill="#68BA83"></path>
+              <path d="M80 142C80 115 72 98 80 90C88 98 80 118 80 142Z" fill="#3D8654"></path>
+              <rect x="135" y="80" width="130" height="88" rx="8" fill="#4A5568"></rect>
+              <rect x="141" y="86" width="118" height="76" rx="4" fill="#F7FAFC"></rect>
+              <rect x="148" y="94" width="40" height="6" rx="3" fill="#4E9F68"></rect>
+              <rect x="148" y="104" width="70" height="4" rx="2" fill="#CBD5E0"></rect>
+              <rect x="148" y="112" width="55" height="4" rx="2" fill="#E2E8F0"></rect>
+              <circle cx="236" cy="100" r="10" fill="#FEF9E7"></circle>
+              <path d="M236 94V100L240 102" stroke="#D97706" stroke-width="1.5" stroke-linecap="round"></path>
+              <rect x="148" y="128" width="104" height="24" rx="4" fill="#EDF2F7"></rect>
+              <rect x="154" y="134" width="30" height="4" rx="2" fill="#319795"></rect>
+              <rect x="154" y="142" width="50" height="3" rx="1.5" fill="#A0AEC0"></rect>
+              <circle cx="240" cy="140" r="4" fill="#48BB78"></circle>
+              <path d="M120 178C120 175 125 168 135 168H265C275 168 280 175 280 178H120Z" fill="#CBD5E0"></path>
+              <rect x="180" y="174" width="40" height="3" rx="1.5" fill="#A0AEC0"></rect>
+              <rect x="295" y="152" width="22" height="28" rx="4" fill="#FFF"></rect>
+              <path d="M317 158C323 158 325 164 325 167C325 170 323 174 317 174" stroke="#CBD5E0" stroke-width="3" stroke-linecap="round"></path>
+              <path d="M304 165C304 163 306 162 308 163.5C310 162 312 163 312 165C312 168 308 171 308 171C308 171 304 168 304 165Z" fill="#F59E7A"></path>
+              <path d="M302 144C300 140 304 136 302 132" stroke="#CBD5E0" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="2 2"></path>
+              <path d="M308 143C306 139 310 135 308 131" stroke="#CBD5E0" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="2 2"></path>
+              <path d="M88 166L118 160L126 178L96 182L88 166Z" fill="#FFF" stroke="#E2E8F0"></path>
+              <line x1="94" y1="168" x2="114" y2="164" stroke="#CBD5E0" stroke-width="1.5"></line>
+              <line x1="96" y1="173" x2="116" y2="169" stroke="#CBD5E0" stroke-width="1.5"></line>
+              <line x1="98" y1="178" x2="118" y2="174" stroke="#CBD5E0" stroke-width="1.5"></line>
+              <rect x="330" y="176" width="28" height="4" rx="1.5" fill="#FBBF24" transform="rotate(-6 330 176)"></rect>
+              <polygon points="326,179 330,177 330,181" fill="#4A5568"></polygon>
+              <defs>
+                <linearGradient id="sunlightGradient" x1="200" y1="10" x2="200" y2="180" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#FEF08A"></stop>
+                  <stop offset="1" stop-color="#FEF08A" stop-opacity="0"></stop>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <h1 class="font-serif text-2xl sm:text-3xl font-bold text-gray-900 leading-snug tracking-tight mb-3">
+            Sắp xếp nhịp học <br>
+            <span class="text-brand-600 italic font-normal">nhẹ nhàng</span> mỗi ngày
+          </h1>
+          <p class="text-xs sm:text-sm text-gray-600 leading-relaxed mb-6 font-normal">
+            Trợ lý năng suất toàn diện thiết kế riêng cho sinh viên: cân bằng lịch học, ôn tập lặp lại ngắt quãng FSRS và không lo quá tải bài vở.
+          </p>
+
+          <div class="space-y-2.5">
+            <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-white/70 border border-cream-300/80 shadow-xs hover:bg-white transition-colors">
+              <div class="w-7 h-7 rounded-xl bg-brand-100 flex items-center justify-center text-brand-600 flex-shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+              </div>
+              <div class="text-xs">
+                <span class="font-bold text-gray-800">Quản lý đa bối cảnh</span>
+                <span class="text-gray-500 block">Tách bạch rõ ràng Môn học, Đồ án, Đoàn khoa &amp; Việc làm thêm.</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-white/70 border border-cream-300/80 shadow-xs hover:bg-white transition-colors">
+              <div class="w-7 h-7 rounded-xl bg-amber-100 flex items-center justify-center text-amber-700 flex-shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+              </div>
+              <div class="text-xs">
+                <span class="font-bold text-gray-800">Cảnh báo quá tải thông minh</span>
+                <span class="text-gray-500 block">Tính toán quỹ giờ rảnh thực tế, tự động nhắc dời hạn mềm khi vượt tải.</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-white/70 border border-cream-300/80 shadow-xs hover:bg-white transition-colors">
+              <div class="w-7 h-7 rounded-xl bg-sky-100 flex items-center justify-center text-sky-700 flex-shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+              </div>
+              <div class="text-xs">
+                <span class="font-bold text-gray-800">Riêng tư mặc định với RLS</span>
+                <span class="text-gray-500 block">Dữ liệu bài tập &amp; lịch cá nhân hoàn toàn bảo mật trên Supabase.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-emerald-900/10 flex items-center justify-between text-[11px] text-gray-500">
+          <span class="flex items-center gap-1.5">
+            <span class="text-amber-500">★★★★★</span>
+            Đồng hành cùng hơn 3,200 sinh viên
+          </span>
+          <span class="italic text-gray-400">Cozy productivity ☕</span>
+        </div>
+      </section>
+
+      <!-- Right Panel: Auth Form Card -->
+      <section class="lg:col-span-6 p-8 sm:p-10 lg:p-12 flex flex-col justify-between bg-white">
+        <div>
+          <!-- Tab Switcher -->
+          <div role="tablist" aria-label="Chọn chế độ xác thực" class="flex items-center p-1.5 bg-cream-100 rounded-2xl border border-cream-300 mb-8 max-w-xs">
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="mode() === 'login'"
+              (click)="switchMode('login')"
+              [class]="mode() === 'login'
+                ? 'flex-1 py-2 px-4 rounded-xl text-xs sm:text-sm font-bold text-gray-900 bg-white shadow-xs border border-cream-300/80 transition-all text-center cursor-pointer'
+                : 'flex-1 py-2 px-4 rounded-xl text-xs sm:text-sm font-medium text-gray-500 hover:text-gray-800 transition-all text-center cursor-pointer'"
+            >
+              Đăng nhập
+            </button>
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="mode() === 'register'"
+              (click)="switchMode('register')"
+              [class]="mode() === 'register'
+                ? 'flex-1 py-2 px-4 rounded-xl text-xs sm:text-sm font-bold text-gray-900 bg-white shadow-xs border border-cream-300/80 transition-all text-center cursor-pointer'
+                : 'flex-1 py-2 px-4 rounded-xl text-xs sm:text-sm font-medium text-gray-500 hover:text-gray-800 transition-all text-center cursor-pointer'"
+            >
+              Đăng ký
+            </button>
+          </div>
+
+          <div class="mb-6">
+            <h2 class="font-serif text-2xl font-bold text-gray-900 tracking-tight mb-1.5">
+              @if (mode() === 'login') {
+                Chào mừng bạn trở lại!
+              } @else if (mode() === 'register') {
+                Bắt đầu hành trình học tập!
+              } @else {
+                Khôi phục mật khẩu
+              }
+            </h2>
+            <p class="text-xs sm:text-sm text-gray-500 font-normal">
+              @if (mode() === 'login') {
+                Đăng nhập để xem bảng tải công việc và kế hoạch ôn tập hôm nay.
+              } @else if (mode() === 'register') {
+                Tạo tài khoản Keep track miễn phí cho sinh viên trong 30 giây.
+              } @else {
+                Nhập email đã đăng ký để nhận liên kết đặt lại mật khẩu (dùng 1 lần trong 60 phút).
+              }
+            </p>
+          </div>
+
+          <!-- Error Alert -->
+          @if (authService.authError()) {
+            <div role="alert" class="mb-4 p-3.5 rounded-2xl bg-error-container border border-error/25 text-on-error-container text-xs sm:text-sm font-semibold flex items-start gap-2.5">
+              <span class="material-symbols-outlined text-lg shrink-0 mt-0.5">error</span>
+              <span>{{ authService.authError() }}</span>
+            </div>
+          }
+
+          <!-- Registration Email Confirmation Notice -->
+          @if (confirmationNotice()) {
+            <div role="status" class="mb-4 p-3.5 rounded-2xl bg-brand-50 border border-brand-200 text-brand-700 text-xs sm:text-sm font-semibold flex items-start gap-2.5">
+              <span class="material-symbols-outlined text-lg shrink-0 mt-0.5">mark_email_read</span>
+              <span>{{ confirmationNotice() }}</span>
+            </div>
+          }
+
+          <div class="relative my-5 flex items-center justify-center">
+            <div class="absolute inset-0 flex items-center">
+              <div class="w-full border-t border-cream-300"></div>
+            </div>
+            <div class="relative px-3 bg-white text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+              {{ mode() === 'login' ? 'đăng nhập bằng email' : 'đăng ký bằng email' }}
+            </div>
+          </div>
+
+          <form (submit)="onSubmit($event)" class="space-y-4" novalidate>
+            @if (mode() === 'register') {
+              <div>
+                <label for="auth-display-name" class="block text-xs font-bold text-gray-700 mb-1.5">
+                  Tên hiển thị
+                </label>
+                <div class="relative">
+                  <input
+                    id="auth-display-name"
+                    name="displayName"
+                    type="text"
+                    autocomplete="name"
+                    placeholder="VD: Trâm Lê, Minh Đức..."
+                    [value]="displayName()"
+                    (input)="displayName.set($any($event.target).value)"
+                    class="w-full px-4 py-3 bg-[#FAF6EE] border border-cream-300 rounded-2xl text-xs sm:text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-all"
+                  />
+                </div>
+              </div>
+            }
+
+            <div>
+              <label for="auth-email" class="block text-xs font-bold text-gray-700 mb-2 flex items-center justify-between">
+                <span>Email</span>
+                <span class="text-[10px] font-normal text-emerald-700 bg-brand-50 px-2 py-0.5 rounded-full border border-brand-200">Gợi ý: .edu.vn</span>
+              </label>
+              <input
+                id="auth-email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                placeholder="ban@sinhvien.edu.vn"
+                [value]="email()"
+                (input)="email.set($any($event.target).value)"
+                class="w-full px-4 py-3 bg-[#FAF6EE] border border-cream-300 rounded-2xl text-xs sm:text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-all font-medium"
+              />
+            </div>
+
+            @if (mode() !== 'forgot') {
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label for="auth-password" class="block text-xs font-bold text-gray-700">
+                    Mật khẩu
+                  </label>
+                  @if (mode() === 'login') {
+                    <button
+                      type="button"
+                      (click)="switchMode('forgot')"
+                      class="text-[11px] font-semibold text-brand-600 hover:underline cursor-pointer"
+                    >
+                      Quên mật khẩu?
+                    </button>
+                  }
+                </div>
+                <div class="relative">
+                  <input
+                    id="auth-password"
+                    name="password"
+                    [type]="showPassword() ? 'text' : 'password'"
+                    [autocomplete]="mode() === 'login' ? 'current-password' : 'new-password'"
+                    [placeholder]="mode() === 'register' ? 'Ít nhất 8 ký tự (hoa, thường, số, ký tự đặc biệt)' : 'Nhập mật khẩu của bạn'"
+                    [value]="password()"
+                    (input)="password.set($any($event.target).value)"
+                    class="w-full px-4 py-3 bg-[#FAF6EE] border border-cream-300 rounded-2xl text-xs sm:text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-all pr-11"
+                  />
+                  <button
+                    type="button"
+                    (click)="togglePasswordVisibility()"
+                    [attr.aria-label]="showPassword() ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 p-1 rounded-lg transition-colors cursor-pointer"
+                  >
+                    <span class="material-symbols-outlined text-[18px]">
+                      {{ showPassword() ? 'visibility_off' : 'visibility' }}
+                    </span>
+                  </button>
+                </div>
+              </div>
+            }
+
+            <div class="pt-2 flex flex-col gap-2">
+              <button
+                type="submit"
+                [disabled]="authService.isLoading()"
+                class="w-full py-3.5 px-6 rounded-2xl bg-[#4e9f68] hover:bg-[#3d8654] active:translate-y-0.5 disabled:opacity-60 text-white font-bold text-xs sm:text-sm tracking-wide shadow-tactile hover:shadow-none transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer"
+              >
+                @if (authService.isLoading()) {
+                  <span class="material-symbols-outlined animate-spin text-[18px]">progress_activity</span>
+                  <span>Đang xử lý...</span>
+                } @else {
+                  <span>
+                    @if (mode() === 'login') {
+                      Đăng nhập vào Keep track
+                    } @else if (mode() === 'register') {
+                      Tạo tài khoản sinh viên
+                    } @else {
+                      Gửi liên kết đặt lại mật khẩu
+                    }
+                  </span>
+                  <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                }
+              </button>
+              @if (mode() === 'forgot') {
+                <button
+                  type="button"
+                  (click)="switchMode('login')"
+                  class="w-full py-2 text-xs font-semibold text-gray-600 hover:text-gray-900 cursor-pointer"
+                >
+                  Quay lại đăng nhập
+                </button>
+              }
+            </div>
+          </form>
+        </div>
+
+        <div class="mt-8 pt-4 border-t border-cream-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+          <div class="flex items-center gap-2 text-[11px] text-gray-500">
+            <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-100 text-brand-600 flex-shrink-0">
+              <span class="material-symbols-outlined text-[13px]">verified_user</span>
+            </span>
+            <span>Dữ liệu cá nhân mặc định ở chế độ <strong>Riêng tư (Private with RLS)</strong></span>
+          </div>
+          <div class="flex items-center gap-3 text-[11px] text-gray-400">
+            <span>Supabase Auth</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="w-full max-w-7xl mx-auto px-6 py-4 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500 gap-2">
+    <div class="flex items-center gap-2">
+      <span>Keep track © 2026</span>
+      <span>•</span>
+      <span>Hệ điều hành học tập &amp; năng lực sinh viên</span>
+    </div>
+    <div class="flex items-center gap-4 text-xs">
+      <span class="inline-flex items-center gap-1.5 text-emerald-700 bg-brand-50 px-2.5 py-1 rounded-full border border-brand-200">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        Hệ thống hoạt động bình thường
+      </span>
+    </div>
+  </footer>
+</div>
